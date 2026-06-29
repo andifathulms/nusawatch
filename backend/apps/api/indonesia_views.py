@@ -1,0 +1,56 @@
+"""Indonesia Global Lens endpoints."""
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from . import selectors
+
+TOPIC = "indonesia"
+
+
+class IndonesiaSummaryView(APIView):
+    """Sentiment gauge + volume + topic breakdown for the homepage hero."""
+
+    def get(self, request):
+        return Response(
+            {
+                "topic": TOPIC,
+                "sentiment": {
+                    "tone_7d": selectors.rolling_tone(TOPIC, 7),
+                    "tone_30d": selectors.rolling_tone(TOPIC, 30),
+                },
+                "volume": {
+                    "articles_7d": selectors.rolling_volume(TOPIC, 7),
+                    "articles_30d": selectors.rolling_volume(TOPIC, 30),
+                    "articles_90d": selectors.rolling_volume(TOPIC, 90),
+                },
+                "topic_breakdown": selectors.topic_breakdown_for_indonesia(30),
+                "disclaimer": (
+                    "Data sourced from GDELT Project. Aggregated signals only — "
+                    "not a substitute for primary source verification."
+                ),
+            }
+        )
+
+
+class IndonesiaSentimentHistoryView(APIView):
+    """Daily sentiment over the last N days (default 90)."""
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 90))
+        return Response({"results": selectors.sentiment_history(TOPIC, days)})
+
+
+class IndonesiaSourcesView(APIView):
+    """Which countries cover Indonesia most this week."""
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 7))
+        return Response({"results": selectors.source_country_breakdown(TOPIC, days)})
+
+
+class IndonesiaTopicsView(APIView):
+    """Theme breakdown across watched Indonesia topics."""
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 30))
+        return Response({"results": selectors.topic_breakdown_for_indonesia(days)})
