@@ -17,6 +17,23 @@ class Migration(migrations.Migration):
             sql="CREATE EXTENSION IF NOT EXISTS timescaledb;",
             reverse_sql=migrations.RunSQL.noop,
         ),
+        # TimescaleDB requires every unique index (including the primary key) to
+        # contain the partitioning column. Fold snapshot_date into the PK before
+        # converting to a hypertable. `id` stays auto-increment and unique.
+        migrations.RunSQL(
+            sql=(
+                "ALTER TABLE snapshots_topicsnapshot "
+                "DROP CONSTRAINT snapshots_topicsnapshot_pkey; "
+                "ALTER TABLE snapshots_topicsnapshot "
+                "ADD PRIMARY KEY (id, snapshot_date);"
+            ),
+            reverse_sql=(
+                "ALTER TABLE snapshots_topicsnapshot "
+                "DROP CONSTRAINT snapshots_topicsnapshot_pkey; "
+                "ALTER TABLE snapshots_topicsnapshot "
+                "ADD PRIMARY KEY (id);"
+            ),
+        ),
         migrations.RunSQL(
             sql=(
                 "SELECT create_hypertable("
