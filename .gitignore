@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+*.log
+
+# Django
+*.sqlite3
+staticfiles/
+media/
+backend/.env
+
+# Secrets
+secrets/
+*.json.key
+gcp-sa.json
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Build / coverage
+dist/
+build/
+coverage/
+.pytest_cache/
+.mypy_cache/
