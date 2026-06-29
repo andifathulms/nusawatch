@@ -1,6 +1,12 @@
 /** All backend API calls live here — never fetch inline in components. */
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// Server components run inside the container and must reach the backend over the
+// Docker network (INTERNAL_API_URL); the browser must reach it via the published
+// host port (NEXT_PUBLIC_API_URL).
+const API_BASE =
+  (typeof window === "undefined"
+    ? process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL
+    : process.env.NEXT_PUBLIC_API_URL) || "http://localhost:8000";
 
 async function apiGet<T>(path: string, revalidate = 300): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
