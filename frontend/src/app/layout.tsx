@@ -17,7 +17,13 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sorot — Global Media Intelligence",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
+  title: {
+    default: "Sorot — Global Media Intelligence",
+    template: "%s",
+  },
   description:
     "Sorot tracks how the world's news media covers Indonesia, topics, and events in real time. Powered by GDELT.",
 };
