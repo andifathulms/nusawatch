@@ -1,0 +1,41 @@
+"""Celery application for Sorot.
+
+Beat schedule per PRD:
+  - every 15 min: GDELT CSV ingestion (+ snapshot rebuild + surge detection)
+  - daily 03:00 WIB: rebuild daily snapshots, evaluate surge events
+  - weekly Sun 02:00 WIB: BigQuery historical gap-fill
+"""
+import os
+
+from celery import Celery
+from celery.schedules import crontab
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
+
+app = Celery("sorot")
+app.config_from_object("django.conf:settings", namespace="CELERY")
+app.autodiscover_tasks()
+
+app.conf.beat_schedule = {
+    "gdelt-15min-ingestion": {
+        "task": "apps.ingestion.tasks.gdelt_csv.ingest_gdelt_15min",
+        "schedule": crontab(minute="*/15"),
+    },
+    "daily-snapshot-rebuild": {
+        "task": "apps.ingestion.tasks.gdelt_csv.sync_topic_snapshots",
+        "schedule": crontab(hour=3, minute=0),  # 03:00 WIB
+    },
+    "daily-evaluate-surges": {
+        "task": "apps.analytics.tasks.evaluate_surge_events",
+        "schedule": crontab(hour=3, minute=5),
+    },
+    "weekly-bigquery-gapfill": {
+        "task": "apps.ingestion.tasks.bigquery.bigquery_historical_pull",
+        "schedule": crontab(day_of_week=0, hour=2, minute=0),  # Sun 02:00 WIB
+    },
+}
+
+
+@app.task(bind=True)
+def debug_task(self):
+    print(f"Request: {self.request!r}")
