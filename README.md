@@ -41,19 +41,46 @@ sorot/
 ## Quick Start
 
 ```bash
-cp .env.example .env          # fill in secrets
-docker compose up --build     # starts db, redis, backend, celery, frontend
+cp .env.example .env          # adjust if needed (see ports below)
+docker compose build          # build backend + frontend images
+docker compose up -d db redis
+docker compose run --rm backend python manage.py migrate   # applies schema + TimescaleDB hypertable
+docker compose up -d                                        # start everything
 ```
 
-- Backend API: http://localhost:8000/api/
-- Django admin: http://localhost:8000/admin/
-- Frontend: http://localhost:3000
+### Published host ports
 
-### Bootstrap historical data
+Host ports are remapped off common defaults to avoid collisions. Internal
+container ports are unchanged (backend 8000, frontend 3000, db 5432, redis 6379).
+
+| Service  | URL / port |
+|----------|------------|
+| Frontend | http://localhost:3002 |
+| Backend API | http://localhost:8003/api/ |
+| Django admin | http://localhost:8003/admin/ |
+| Postgres (TimescaleDB) | localhost:5434 |
+| Redis | localhost:6381 |
+
+> Server components fetch the backend over the Docker network
+> (`INTERNAL_API_URL=http://backend:8000`); the browser uses the published port
+> (`NEXT_PUBLIC_API_URL=http://localhost:8003`). Both are set in `.env`.
+
+### Ingesting data
+
+The Celery beat scheduler runs the 15-minute GDELT ingestion automatically once
+the stack is up. To pull data immediately:
 
 ```bash
+# Trigger one live 15-minute ingestion (async, via the worker)
+docker compose exec backend python -c "import django,os;os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings.local');django.setup();from apps.ingestion.tasks.gdelt_csv import ingest_gdelt_15min;print(ingest_gdelt_15min.delay().id)"
+
+# One-time historical bootstrap from BigQuery (requires GCP creds in secrets/)
 docker compose exec backend python manage.py gdelt_bootstrap
 ```
+
+> Note: live GDELT 15-minute files contain few Indonesia-specific events per
+> window — coverage builds up over time, or use `gdelt_bootstrap` for history.
+> Surge detection needs a 7-day baseline before it will flag surges.
 
 ## Documentation
 
