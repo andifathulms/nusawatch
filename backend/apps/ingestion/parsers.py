@@ -24,13 +24,13 @@ COL = {
     "Actor2Name": 16,
     "Actor2CountryCode": 17,
     "Actor2Type1Code": 22,
-    "EventCode": 27,
-    "QuadClass": 30,
-    "GoldsteinScale": 31,
-    "NumMentions": 32,
-    "NumSources": 33,
-    "NumArticles": 34,
-    "AvgTone": 35,
+    "EventCode": 26,
+    "QuadClass": 29,
+    "GoldsteinScale": 30,
+    "NumMentions": 31,
+    "NumSources": 32,
+    "NumArticles": 33,
+    "AvgTone": 34,
     "ActionGeo_FullName": 52,
     "ActionGeo_CountryCode": 53,
     "ActionGeo_Lat": 56,
@@ -113,22 +113,26 @@ def parse_row(fields: list[str]) -> dict | None:
 
 
 def is_relevant(row: dict) -> bool:
-    """Keep Indonesia-related rows, high-mention rows, or watched-topic matches.
+    """Keep a row if it matches ANY of the CLAUDE.md ingest inclusion rules:
 
-    Per CLAUDE.md ingest filter:
       - ActionGeo_CountryCode == 'ID', OR
       - Actor1/Actor2 CountryCode == 'ID', OR
-      - any watched topic keyword in source_url / actor names, AND
-      - num_mentions >= 3 (noise filter)
-    """
-    if row["num_mentions"] < MIN_MENTIONS:
-        return False
+      - num_mentions >= 3 (high-signal global events / noise filter), OR
+      - any watched topic keyword in source_url / actor names
 
+    These are independent OR clauses, not a single AND gate. Live GDELT 2.0
+    export files report NumMentions ≈ 1 for fresh events (mentions accumulate in
+    later 15-minute windows), so gating Indonesia/keyword rows on mentions >= 3
+    would discard nearly all live data before it can ever be updated.
+    """
     if INDONESIA in (
         row["action_geo_country"],
         row["actor1_country"],
         row["actor2_country"],
     ):
+        return True
+
+    if row["num_mentions"] >= MIN_MENTIONS:
         return True
 
     haystack = " ".join(
