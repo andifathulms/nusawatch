@@ -1,0 +1,164 @@
+/** All backend API calls live here — never fetch inline in components. */
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+async function apiGet<T>(path: string, revalidate = 300): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    next: { revalidate },
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) {
+    throw new Error(`API ${path} failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+// ---- Shared shapes ----------------------------------------------------------
+
+export type TimePoint = {
+  date: string;
+  article_count: number;
+  avg_tone: number | null;
+};
+
+export type SourceCountry = { country: string; count: number };
+export type TopicCount = { topic: string; count: number };
+
+export type Surge = {
+  id: number;
+  topic_query: string;
+  detected_at: string;
+  baseline_volume: number;
+  current_volume: number;
+  surge_ratio: number;
+  primary_country: string;
+  avg_tone: number | null;
+  is_active: boolean;
+};
+
+// ---- Indonesia Lens ---------------------------------------------------------
+
+export type IndonesiaSummary = {
+  topic: string;
+  sentiment: { tone_7d: number | null; tone_30d: number | null };
+  volume: { articles_7d: number; articles_30d: number; articles_90d: number };
+  topic_breakdown: TopicCount[];
+  disclaimer: string;
+};
+
+export const getIndonesiaSummary = () =>
+  apiGet<IndonesiaSummary>("/api/indonesia/summary/");
+
+export const getIndonesiaSentimentHistory = (days = 90) =>
+  apiGet<{ results: TimePoint[] }>(
+    `/api/indonesia/sentiment/history/?days=${days}`,
+  );
+
+export const getIndonesiaSources = (days = 7) =>
+  apiGet<{ results: SourceCountry[] }>(`/api/indonesia/sources/?days=${days}`);
+
+export const getIndonesiaTopics = (days = 30) =>
+  apiGet<{ results: TopicCount[] }>(`/api/indonesia/topics/?days=${days}`);
+
+// ---- IKN Watch --------------------------------------------------------------
+
+export type IKNSummary = {
+  topic: string;
+  avg_tone_30d: number | null;
+  articles_30d: number;
+  sources: SourceCountry[];
+  disclaimer: string;
+};
+
+export const getIKNSummary = () => apiGet<IKNSummary>("/api/ikn/summary/");
+
+export const getIKNSentimentHistory = (days = 1095) =>
+  apiGet<{ results: TimePoint[] }>(`/api/ikn/sentiment/history/?days=${days}`);
+
+export type FrameCount = { frame: string; count: number };
+export const getIKNFraming = () =>
+  apiGet<{ frames: FrameCount[]; total: number }>("/api/ikn/framing/");
+
+export type Article = {
+  article_url: string;
+  article_date: string;
+  source_domain: string;
+  source_country: string;
+  language: string;
+  tone: number | null;
+  topic_query: string;
+};
+export const getIKNArticles = (limit = 10) =>
+  apiGet<{ results: Article[] }>(`/api/ikn/articles/?limit=${limit}`);
+
+// ---- PulseBoard -------------------------------------------------------------
+
+export const getPulseSurges = (onlyIndonesia = false) =>
+  apiGet<{ results: Surge[] }>(
+    `/api/pulse/surges/${onlyIndonesia ? "?indonesia=1" : ""}`,
+    0, // never cache the live feed
+  );
+
+export type HeatPoint = { country: string; volume: number; avg_tone: number | null };
+export const getPulseHeatmap = () =>
+  apiGet<{ results: HeatPoint[] }>("/api/pulse/heatmap/", 0);
+
+export type Extreme = { topic: string; avg_tone: number; article_count: number };
+export const getPulseExtremes = () =>
+  apiGet<{ most_positive: Extreme | null; most_negative: Extreme | null }>(
+    "/api/pulse/extremes/",
+    0,
+  );
+
+// ---- NarrativeMap -----------------------------------------------------------
+
+export type TopicArticle = {
+  url: string;
+  title: string;
+  domain: string;
+  language: string;
+  sourcecountry: string;
+  seendate: string;
+  socialimage: string;
+};
+
+export type TopicReport = {
+  query: string;
+  article_count: number;
+  source_countries: SourceCountry[];
+  languages: { language: string; count: number }[];
+  top_domains: { domain: string; count: number }[];
+  articles: TopicArticle[];
+  local_history: TimePoint[];
+  disclaimer: string;
+};
+
+export const getTopicSearch = (q: string, timespan = "7d") =>
+  apiGet<TopicReport>(
+    `/api/topic/search/?q=${encodeURIComponent(q)}&timespan=${timespan}`,
+  );
+
+export const getTopicMap = (q: string) =>
+  apiGet<{ query: string; results: SourceCountry[] }>(
+    `/api/topic/map/?q=${encodeURIComponent(q)}`,
+  );
+
+export const getTopicTimeline = (q: string, days = 90) =>
+  apiGet<{ query: string; results: TimePoint[] }>(
+    `/api/topic/timeline/?q=${encodeURIComponent(q)}&days=${days}`,
+  );
+
+// ---- Compare ----------------------------------------------------------------
+
+export type CountrySummary = {
+  country: string;
+  article_count: number;
+  event_count: number;
+  avg_tone: number | null;
+  reliable: boolean;
+};
+
+export const getCompare = (a: string, b: string, days = 30) =>
+  apiGet<{ a: CountrySummary; b: CountrySummary; days: number; disclaimer: string }>(
+    `/api/compare/?a=${a}&b=${b}&days=${days}`,
+  );
