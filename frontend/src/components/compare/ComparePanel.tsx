@@ -6,7 +6,7 @@ import { formatNumber } from "@/lib/utils";
 /** Single country panel — used twice, side by side. */
 export function ComparePanel({ data }: { data: CountrySummary }) {
   return (
-    <div className="sorot-card p-6">
+    <div className="nusawatch-card p-6">
       <div className="flex items-center gap-2">
         <span className="text-2xl">
           <CountryFlag code={data.country} />

@@ -6,12 +6,14 @@ import {
 import { PulseBoard } from "@/components/pulse/PulseBoard";
 import { WorldHeatmap } from "@/components/pulse/WorldHeatmap";
 import { SentimentExtremes } from "@/components/pulse/SentimentExtremes";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { LiveBadge } from "@/components/ui/LiveBadge";
 
 // Re-render at most every 15 minutes; the client also refreshes on that cadence.
 export const revalidate = 900;
 
 export const metadata = {
-  title: "PulseBoard — Sorot",
+  title: "PulseBoard — NusaWatch",
   description: "Real-time global media surge radar, driven by data not editors.",
 };
 
@@ -24,13 +26,12 @@ export default async function PulsePage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl">PulseBoard</h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          What&apos;s surging in the world&apos;s media right now — auto-refreshes
-          every 15 minutes.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Real-time surge radar"
+        title="PulseBoard"
+        description="What's surging in the world's media right now — driven by data, not editors. Auto-refreshes every 15 minutes."
+        action={<LiveBadge />}
+      />
 
       <SentimentExtremes
         positive={extremes.most_positive}

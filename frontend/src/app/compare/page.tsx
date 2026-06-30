@@ -1,19 +1,19 @@
 import { CountryCompare } from "@/components/compare/CountryCompare";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata = {
-  title: "Country Compare — Sorot",
+  title: "Country Compare — NusaWatch",
   description: "Compare media perception of two countries side by side.",
 };
 
 export default function ComparePage() {
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl">Country Compare</h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          See how the world&apos;s media perceives two countries side by side.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Side by side"
+        title="Country Compare"
+        description="See how the world's media perceives two countries side by side — tone, volume and reliability over your chosen window."
+      />
       <CountryCompare />
     </div>
   );

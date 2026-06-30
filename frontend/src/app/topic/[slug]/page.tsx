@@ -15,7 +15,7 @@ export async function generateMetadata({
 }) {
   const q = deslug(params.slug);
   return {
-    title: `${q} — NarrativeMap — Sorot`,
+    title: `${q} — NarrativeMap — NusaWatch`,
     description: `Global media coverage intelligence for "${q}".`,
   };
 }
@@ -34,7 +34,7 @@ export default async function TopicDetailPage({
       {report ? (
         <TopicDetail report={report} />
       ) : (
-        <div className="sorot-card p-6 text-sm text-text-muted">
+        <div className="nusawatch-card p-6 text-sm text-text-muted">
           Could not load coverage for &quot;{query}&quot;. The GDELT DOC API may be
           throttling — try again shortly.
         </div>

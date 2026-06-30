@@ -6,14 +6,20 @@ function ExtremeCard({
   title,
   extreme,
   accent,
+  icon,
 }: {
   title: string;
   extreme: Extreme | null;
   accent: string;
+  icon: string;
 }) {
   return (
-    <div className="sorot-card p-5">
-      <div className="text-xs uppercase tracking-wide" style={{ color: accent }}>
+    <div className="nusawatch-card nusawatch-card-hover p-5">
+      <div
+        className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide"
+        style={{ color: accent }}
+      >
+        <span>{icon}</span>
         {title}
       </div>
       {extreme ? (
@@ -43,8 +49,8 @@ export function SentimentExtremes({
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <ExtremeCard title="Most positive" extreme={positive} accent="var(--pulse-green)" />
-      <ExtremeCard title="Most negative" extreme={negative} accent="var(--danger-red)" />
+      <ExtremeCard title="Most positive" extreme={positive} accent="var(--pulse-green)" icon="▲" />
+      <ExtremeCard title="Most negative" extreme={negative} accent="var(--danger-red)" icon="▼" />
     </div>
   );
 }

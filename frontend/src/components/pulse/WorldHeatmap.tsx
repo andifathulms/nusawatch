@@ -4,7 +4,7 @@ import type { HeatPoint } from "@/lib/api";
 /** Real-time world heatmap colored by sentiment (green/amber/red). */
 export function WorldHeatmap({ points }: { points: HeatPoint[] }) {
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <h3 className="mb-1 text-sm font-semibold">World heatmap</h3>
       <p className="mb-3 text-xs text-text-muted">
         Where news is being generated, colored by sentiment · last 24h

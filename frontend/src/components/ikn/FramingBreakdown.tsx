@@ -20,7 +20,7 @@ export function FramingBreakdown({
     }));
 
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <h3 className="mb-1 text-sm font-semibold">Framing analysis</h3>
       <p className="mb-3 text-xs text-text-muted">
         {total} recent articles · keyword-classified (v1)

@@ -29,7 +29,7 @@ export function CountryCompare({ a = "ID", b = "MY" }: { a?: string; b?: string 
     router.push(`/compare/${x.toLowerCase()}-vs-${y.toLowerCase()}`);
 
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <div className="flex flex-wrap items-end gap-3">
         <Selector label="Country A" value={left} onChange={setLeft} />
         <span className="pb-2 text-text-muted">vs</span>

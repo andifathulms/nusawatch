@@ -18,7 +18,7 @@ export async function generateMetadata({
 }) {
   const pair = parseMatchup(params.matchup);
   const title = pair ? `${pair[0]} vs ${pair[1]}` : "Compare";
-  return { title: `${title} — Sorot`, description: `Media perception: ${title}.` };
+  return { title: `${title} — NusaWatch`, description: `Media perception: ${title}.` };
 }
 
 export default async function MatchupPage({
@@ -51,7 +51,7 @@ export default async function MatchupPage({
           <ComparePanel data={data.b} />
         </div>
       ) : (
-        <div className="sorot-card p-6 text-sm text-text-muted">
+        <div className="nusawatch-card p-6 text-sm text-text-muted">
           Could not load comparison data. Is the backend running?
         </div>
       )}

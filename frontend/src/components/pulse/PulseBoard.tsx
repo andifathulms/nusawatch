@@ -45,7 +45,7 @@ export function PulseBoard({ initialSurges }: { initialSurges: Surge[] }) {
   };
 
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold">Surging now</h3>
         <div className="flex items-center gap-3">

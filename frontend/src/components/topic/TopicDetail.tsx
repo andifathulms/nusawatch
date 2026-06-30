@@ -3,6 +3,7 @@ import { WorldVolumeMap } from "@/components/charts/MapLoader";
 import { TimeseriesChart } from "@/components/charts/TimeseriesChart";
 import { BarList } from "@/components/charts/BarList";
 import { StatCard } from "@/components/ui/StatCard";
+import { WatchButton } from "@/components/ui/WatchButton";
 import { formatNumber } from "@/lib/utils";
 import { parseSeenDate } from "@/lib/gdelt";
 
@@ -15,11 +16,20 @@ export function TopicDetail({ report }: { report: TopicReport }) {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl capitalize">{report.query}</h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          How this topic is spreading across the world&apos;s media.
-        </p>
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <div className="eyebrow text-signal-blue-bright">Topic report</div>
+          <h1 className="text-3xl font-bold capitalize tracking-tight text-gradient">
+            {report.query}
+          </h1>
+          <p className="mt-1 text-sm text-text-secondary">
+            How this topic is spreading across the world&apos;s media.
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-raised px-2 py-1.5 text-xs text-text-secondary">
+          <WatchButton topic={report.query} />
+          <span className="hidden sm:inline">Watch</span>
+        </div>
       </header>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -30,7 +40,7 @@ export function TopicDetail({ report }: { report: TopicReport }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="sorot-card p-5">
+        <div className="nusawatch-card p-5">
           <h3 className="mb-3 text-sm font-semibold">World coverage map</h3>
           {mapPoints.length ? (
             <WorldVolumeMap points={mapPoints} />
@@ -41,7 +51,7 @@ export function TopicDetail({ report }: { report: TopicReport }) {
           )}
         </div>
 
-        <div className="sorot-card p-5">
+        <div className="nusawatch-card p-5">
           <h3 className="mb-1 text-sm font-semibold">Volume timeline</h3>
           <p className="mb-3 text-xs text-text-muted">
             Daily coverage volume (local snapshots)
@@ -57,7 +67,7 @@ export function TopicDetail({ report }: { report: TopicReport }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="sorot-card p-5">
+        <div className="nusawatch-card p-5">
           <h3 className="mb-3 text-sm font-semibold">Languages</h3>
           <BarList
             items={report.languages
@@ -65,7 +75,7 @@ export function TopicDetail({ report }: { report: TopicReport }) {
               .map((l) => ({ label: l.language || "Unknown", value: l.count }))}
           />
         </div>
-        <div className="sorot-card p-5">
+        <div className="nusawatch-card p-5">
           <h3 className="mb-3 text-sm font-semibold">Top domains</h3>
           <BarList
             items={report.top_domains.map((d) => ({
@@ -77,7 +87,7 @@ export function TopicDetail({ report }: { report: TopicReport }) {
         </div>
       </div>
 
-      <div className="sorot-card p-5">
+      <div className="nusawatch-card p-5">
         <h3 className="mb-3 text-sm font-semibold">Recent articles</h3>
         {report.articles.length ? (
           <ul className="divide-y divide-border">

@@ -10,11 +10,12 @@ import { IKNTimeline } from "@/components/ikn/IKNTimeline";
 import { FramingBreakdown } from "@/components/ikn/FramingBreakdown";
 import { ArticleSamples } from "@/components/ikn/ArticleSamples";
 import { SourceCountryMap } from "@/components/indonesia/SourceCountryMap";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const revalidate = 900;
 
 export const metadata = {
-  title: "IKN Watch — Sorot",
+  title: "IKN Watch — NusaWatch",
   description: "Global media perception of Ibu Kota Nusantara (IKN) since 2022.",
 };
 
@@ -28,22 +29,35 @@ export default async function IKNPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl">IKN Watch</h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          How the world&apos;s media covers Ibu Kota Nusantara — the new
-          Indonesian capital.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Capital in the spotlight"
+        title="IKN Watch"
+        description="How the world's media covers Ibu Kota Nusantara — Indonesia's new capital — tracked since 2022 across volume, sentiment and framing."
+      />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard label="Tone · 30d" value={summary?.avg_tone_30d ?? "—"} />
+        <StatCard
+          label="Tone · 30d"
+          value={summary?.avg_tone_30d ?? "—"}
+          accent={
+            (summary?.avg_tone_30d ?? 0) >= 0 ? "green" : "red"
+          }
+        />
         <StatCard
           label="Articles · 30d"
           value={formatNumber(summary?.articles_30d ?? 0)}
+          accent="blue"
         />
-        <StatCard label="Frames" value={framing.frames.filter((f) => f.count).length} />
-        <StatCard label="Samples" value={articles.results.length} />
+        <StatCard
+          label="Frames"
+          value={framing.frames.filter((f) => f.count).length}
+          accent="amber"
+        />
+        <StatCard
+          label="Samples"
+          value={articles.results.length}
+          accent="cyan"
+        />
       </div>
 
       <IKNTimeline data={history.results} />

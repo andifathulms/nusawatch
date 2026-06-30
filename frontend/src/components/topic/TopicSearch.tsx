@@ -16,7 +16,7 @@ export function TopicSearch({ initial = "" }: { initial?: string }) {
   };
 
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
