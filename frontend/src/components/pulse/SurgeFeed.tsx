@@ -11,9 +11,11 @@ import { SurgeBadge } from "@/components/ui/SurgeBadge";
 import { ToneScore } from "@/components/ui/ToneScore";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import { DriverArticleList } from "@/components/ui/DriverArticleList";
+import { useT } from "@/lib/i18n-client";
 
 /** A single surge row with an expandable "why" — the articles driving it (#10). */
 function SurgeRow({ surge, rank }: { surge: Surge; rank: number }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [articles, setArticles] = useState<DriverArticle[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -71,7 +73,7 @@ function SurgeRow({ surge, rank }: { surge: Surge; rank: number }) {
       {open && (
         <div className="border-t border-border px-3 py-2">
           <div className="eyebrow mb-2 text-text-muted">
-            Driving this surge
+            {t("panel.surge.driving")}
           </div>
           {loading && (
             <div className="space-y-1.5">

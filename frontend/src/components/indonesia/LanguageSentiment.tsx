@@ -4,6 +4,7 @@ import { ToneScore } from "@/components/ui/ToneScore";
 import { ExportButton } from "@/components/ui/ExportButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatNumber } from "@/lib/utils";
+import { useT } from "@/lib/i18n-client";
 
 /** #7 — How coverage reads across languages. Does Indonesian-language media
  *  frame a story differently from English or Chinese? Server component. */
@@ -14,6 +15,7 @@ export function LanguageSentiment({
   data: LanguageTone[];
   days?: number;
 }) {
+  const t = useT();
   const rows = [...data].sort((a, b) => b.count - a.count);
 
   return (
@@ -21,10 +23,10 @@ export function LanguageSentiment({
       <div className="mb-1 flex items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <span className="text-cyan">◇</span> Tone by language
+            <span className="text-cyan">◇</span> {t("panel.language.title")}
           </h3>
           <p className="mt-0.5 text-xs text-text-muted">
-            How each language&apos;s media frames Indonesia · last {days} days
+            {t("panel.language.subtitle", { days })}
           </p>
         </div>
         <ExportButton rows={rows} filename="nusawatch-tone-by-language" />

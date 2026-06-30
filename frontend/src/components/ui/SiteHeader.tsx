@@ -4,14 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LiveBadge } from "./LiveBadge";
+import { LanguageToggle } from "./LanguageToggle";
+import { useT } from "@/lib/i18n-client";
 
 const NAV = [
-  { href: "/", label: "Indonesia" },
-  { href: "/ikn", label: "IKN Watch" },
-  { href: "/pulse", label: "Pulse" },
-  { href: "/topic", label: "NarrativeMap" },
-  { href: "/compare", label: "Compare" },
-  { href: "/about", label: "About" },
+  { href: "/", key: "nav.indonesia" },
+  { href: "/ikn", key: "nav.ikn" },
+  { href: "/pulse", key: "nav.pulse" },
+  { href: "/topic", key: "nav.topic" },
+  { href: "/compare", key: "nav.compare" },
+  { href: "/digest", key: "nav.digest" },
+  { href: "/about", key: "nav.about" },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -20,6 +23,7 @@ function isActive(pathname: string, href: string) {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   // Close the drawer whenever the route changes.
@@ -52,7 +56,7 @@ export function SiteHeader() {
                       : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
-                  {item.label}
+                  {t(item.key)}
                   {active && (
                     <span className="absolute inset-x-3 -bottom-px h-px bg-signal-blue shadow-[0_0_8px_var(--signal-blue)]" />
                   )}
@@ -75,11 +79,12 @@ export function SiteHeader() {
               <circle cx="11" cy="11" r="7" />
               <path d="M21 21l-4-4" strokeLinecap="round" />
             </svg>
-            <span>Search</span>
+            <span>{t("common.search")}</span>
             <kbd className="rounded border border-border px-1 py-0.5 text-[10px]">
               ⌘K
             </kbd>
           </button>
+          <LanguageToggle />
           <LiveBadge />
           <button
             type="button"
@@ -129,7 +134,7 @@ export function SiteHeader() {
                     : "text-text-secondary hover:bg-surface-raised hover:text-text-primary"
                 }`}
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             );
           })}

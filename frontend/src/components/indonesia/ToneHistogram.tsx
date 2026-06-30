@@ -3,6 +3,7 @@ import { ToneScore } from "@/components/ui/ToneScore";
 import { ExportButton } from "@/components/ui/ExportButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatNumber } from "@/lib/utils";
+import { useT } from "@/lib/i18n-client";
 
 // Inline hex (not a dynamic Tailwind class) so the JIT can't strip the colour.
 const toneHex = (v: number) =>
@@ -17,6 +18,7 @@ export function ToneHistogram({
   data: ToneDistribution;
   days?: number;
 }) {
+  const t = useT();
   const max = Math.max(1, ...data.buckets.map((b) => b.count));
   const polarized =
     (data.share_positive ?? 0) >= 0.25 && (data.share_negative ?? 0) >= 0.25;
@@ -26,10 +28,10 @@ export function ToneHistogram({
       <div className="mb-1 flex items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <span className="text-alert-amber">▮</span> Tone distribution
+            <span className="text-alert-amber">▮</span> {t("panel.histogram.title")}
           </h3>
           <p className="mt-0.5 text-xs text-text-muted">
-            How polarized is the coverage? · tone spread · last {days} days
+            {t("panel.histogram.subtitle", { days })}
           </p>
         </div>
         <ExportButton rows={data.buckets} filename="nusawatch-tone-distribution" />

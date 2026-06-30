@@ -8,6 +8,7 @@ import { WorldHeatmap } from "@/components/pulse/WorldHeatmap";
 import { SentimentExtremes } from "@/components/pulse/SentimentExtremes";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LiveBadge } from "@/components/ui/LiveBadge";
+import { getT } from "@/lib/i18n-server";
 
 // Re-render at most every 15 minutes; the client also refreshes on that cadence.
 export const revalidate = 900;
@@ -18,6 +19,7 @@ export const metadata = {
 };
 
 export default async function PulsePage() {
+  const t = getT();
   const [surges, heatmap, extremes] = await Promise.all([
     getPulseSurges().catch(() => ({ results: [] })),
     getPulseHeatmap().catch(() => ({ results: [] })),
@@ -27,9 +29,9 @@ export default async function PulsePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Real-time surge radar"
-        title="PulseBoard"
-        description="What's surging in the world's media right now — driven by data, not editors. Auto-refreshes every 15 minutes."
+        eyebrow={t("page.pulse.eyebrow")}
+        title={t("page.pulse.title")}
+        description={t("page.pulse.desc")}
         action={<LiveBadge />}
       />
 

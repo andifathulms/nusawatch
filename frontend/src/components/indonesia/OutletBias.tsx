@@ -5,6 +5,7 @@ import { CountryFlag } from "@/components/ui/CountryFlag";
 import { ExportButton } from "@/components/ui/ExportButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatNumber } from "@/lib/utils";
+import { useT } from "@/lib/i18n-client";
 
 // Backend gives full country names; map the common ones to ISO for the flag.
 const ISO: Record<string, string> = {
@@ -31,6 +32,7 @@ export function OutletBias({
   data: OutletTone[];
   days?: number;
 }) {
+  const t = useT();
   const rows = data;
 
   return (
@@ -38,10 +40,10 @@ export function OutletBias({
       <div className="mb-1 flex items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <span className="text-signal-blue">◈</span> Who frames Indonesia how
+            <span className="text-signal-blue">◈</span> {t("panel.outlet.title")}
           </h3>
           <p className="mt-0.5 text-xs text-text-muted">
-            Average tone by outlet · ranked by coverage · last {days} days
+            {t("panel.outlet.subtitle", { days })}
           </p>
         </div>
         <ExportButton rows={rows} filename="nusawatch-outlet-bias" />

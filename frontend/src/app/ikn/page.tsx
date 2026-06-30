@@ -11,6 +11,7 @@ import { FramingBreakdown } from "@/components/ikn/FramingBreakdown";
 import { ArticleSamples } from "@/components/ikn/ArticleSamples";
 import { SourceCountryMap } from "@/components/indonesia/SourceCountryMap";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { getT } from "@/lib/i18n-server";
 
 export const revalidate = 900;
 
@@ -20,6 +21,7 @@ export const metadata = {
 };
 
 export default async function IKNPage() {
+  const t = getT();
   const [summary, history, framing, articles] = await Promise.all([
     getIKNSummary().catch(() => null),
     getIKNSentimentHistory().catch(() => ({ results: [] })),
@@ -30,9 +32,9 @@ export default async function IKNPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Capital in the spotlight"
-        title="IKN Watch"
-        description="How the world's media covers Ibu Kota Nusantara — Indonesia's new capital — tracked since 2022 across volume, sentiment and framing."
+        eyebrow={t("page.ikn.eyebrow")}
+        title={t("page.ikn.title")}
+        description={t("page.ikn.desc")}
       />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

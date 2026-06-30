@@ -1,5 +1,6 @@
 import { CountryCompare } from "@/components/compare/CountryCompare";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { getT } from "@/lib/i18n-server";
 
 export const metadata = {
   title: "Country Compare — NusaWatch",
@@ -7,12 +8,13 @@ export const metadata = {
 };
 
 export default function ComparePage() {
+  const t = getT();
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Side by side"
-        title="Country Compare"
-        description="See how the world's media perceives two countries side by side — tone, volume and reliability over your chosen window."
+        eyebrow={t("page.compare.eyebrow")}
+        title={t("page.compare.title")}
+        description={t("page.compare.desc")}
       />
       <CountryCompare />
     </div>

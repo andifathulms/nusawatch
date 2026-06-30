@@ -10,6 +10,7 @@ import {
   type ToneDistribution,
 } from "@/lib/api";
 import { RangeControl } from "@/components/ui/RangeControl";
+import { useT } from "@/lib/i18n-client";
 import { LanguageSentiment } from "./LanguageSentiment";
 import { OutletBias } from "./OutletBias";
 import { ToneHistogram } from "./ToneHistogram";
@@ -31,6 +32,7 @@ export function IntelligencePanels({
   initial: Initial;
   initialRange?: number;
 }) {
+  const t = useT();
   const [range, setRange] = useState(initialRange);
   const [data, setData] = useState<Initial>(initial);
   const [loading, setLoading] = useState(false);
@@ -66,7 +68,7 @@ export function IntelligencePanels({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
-          <span className="text-signal-blue-bright">◑</span> Coverage intelligence
+          <span className="text-signal-blue-bright">◑</span> {t("panel.intel.title")}
         </h2>
         <RangeControl value={range} onChange={onChange} disabled={loading} />
       </div>

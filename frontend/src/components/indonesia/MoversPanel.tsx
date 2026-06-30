@@ -4,6 +4,7 @@ import { MomentumBadge } from "@/components/ui/MomentumBadge";
 import { ToneScore } from "@/components/ui/ToneScore";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { topicSlug } from "@/lib/utils";
+import { getT } from "@/lib/i18n-server";
 
 function MoverRow({ m }: { m: Momentum }) {
   return (
@@ -30,28 +31,31 @@ export function MoversPanel({
   accelerating: Momentum[];
   cooling: Momentum[];
 }) {
+  const t = getT();
   const hasAny = accelerating.length || cooling.length;
 
   return (
     <div className="nusawatch-card p-5">
       <div className="mb-1">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <span className="text-pulse-green">⟳</span> Momentum · movers this week
+          <span className="text-pulse-green">⟳</span> {t("panel.movers.title")}
         </h3>
         <p className="mt-0.5 text-xs text-text-muted">
-          Coverage volume vs. the previous 7 days
+          {t("panel.movers.subtitle")}
         </p>
       </div>
 
       {!hasAny ? (
         <EmptyState
-          title="No momentum signal yet"
-          hint="Movers appear once two weeks of snapshots exist."
+          title={t("panel.movers.none")}
+          hint=""
         />
       ) : (
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
-            <div className="eyebrow mb-2 text-pulse-green">▲ Accelerating</div>
+            <div className="eyebrow mb-2 text-pulse-green">
+              ▲ {t("panel.movers.accelerating")}
+            </div>
             {accelerating.length ? (
               <ul className="space-y-2">
                 {accelerating.slice(0, 5).map((m) => (
@@ -59,11 +63,13 @@ export function MoversPanel({
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-text-muted">None this week.</p>
+              <p className="text-xs text-text-muted">{t("panel.movers.none")}</p>
             )}
           </div>
           <div>
-            <div className="eyebrow mb-2 text-signal-blue-bright">▼ Cooling</div>
+            <div className="eyebrow mb-2 text-signal-blue-bright">
+              ▼ {t("panel.movers.cooling")}
+            </div>
             {cooling.length ? (
               <ul className="space-y-2">
                 {cooling.slice(0, 5).map((m) => (
@@ -71,7 +77,7 @@ export function MoversPanel({
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-text-muted">None this week.</p>
+              <p className="text-xs text-text-muted">{t("panel.movers.none")}</p>
             )}
           </div>
         </div>
