@@ -24,7 +24,13 @@ const ISO: Record<string, string> = {
 
 /** #8 — Outlet bias lens: which newsrooms frame Indonesia positively vs.
  *  negatively, ranked by coverage volume. Server component. */
-export function OutletBias({ data }: { data: OutletTone[] }) {
+export function OutletBias({
+  data,
+  days = 90,
+}: {
+  data: OutletTone[];
+  days?: number;
+}) {
   const rows = data;
 
   return (
@@ -35,7 +41,7 @@ export function OutletBias({ data }: { data: OutletTone[] }) {
             <span className="text-signal-blue">◈</span> Who frames Indonesia how
           </h3>
           <p className="mt-0.5 text-xs text-text-muted">
-            Average tone by outlet · ranked by coverage · last 90 days
+            Average tone by outlet · ranked by coverage · last {days} days
           </p>
         </div>
         <ExportButton rows={rows} filename="nusawatch-outlet-bias" />

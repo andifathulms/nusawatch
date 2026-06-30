@@ -7,7 +7,13 @@ import { formatNumber } from "@/lib/utils";
 
 /** #7 — How coverage reads across languages. Does Indonesian-language media
  *  frame a story differently from English or Chinese? Server component. */
-export function LanguageSentiment({ data }: { data: LanguageTone[] }) {
+export function LanguageSentiment({
+  data,
+  days = 90,
+}: {
+  data: LanguageTone[];
+  days?: number;
+}) {
   const rows = [...data].sort((a, b) => b.count - a.count);
 
   return (
@@ -18,7 +24,7 @@ export function LanguageSentiment({ data }: { data: LanguageTone[] }) {
             <span className="text-cyan">◇</span> Tone by language
           </h3>
           <p className="mt-0.5 text-xs text-text-muted">
-            How each language&apos;s media frames Indonesia · last 90 days
+            How each language&apos;s media frames Indonesia · last {days} days
           </p>
         </div>
         <ExportButton rows={rows} filename="nusawatch-tone-by-language" />

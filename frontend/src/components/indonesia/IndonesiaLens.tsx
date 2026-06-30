@@ -5,6 +5,7 @@ import {
   getIndonesiaSummary,
   getLanguageSentiment,
   getOutlets,
+  getToneDistribution,
 } from "@/lib/api";
 import { StatCard } from "@/components/ui/StatCard";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -15,20 +16,29 @@ import { CoverageVolumeChart } from "./CoverageVolumeChart";
 import { SourceCountryMap } from "./SourceCountryMap";
 import { TopicDonut } from "./TopicDonut";
 import { LanguageBreakdown } from "./LanguageBreakdown";
-import { LanguageSentiment } from "./LanguageSentiment";
-import { OutletBias } from "./OutletBias";
+import { IntelligencePanels } from "./IntelligencePanels";
 import { WatchlistStrip } from "@/components/ui/WatchlistStrip";
+
+const INTEL_RANGE = 90;
+const EMPTY_DISTRIBUTION = {
+  buckets: [],
+  total: 0,
+  mean: null,
+  share_positive: null,
+  share_negative: null,
+};
 
 /** Homepage hero section — the flagship Indonesia Global Lens. Server component. */
 export async function IndonesiaLens() {
-  const [summary, history, sources, languages, langTone, outlets] =
+  const [summary, history, sources, languages, langTone, outlets, distribution] =
     await Promise.all([
       getIndonesiaSummary().catch(() => null),
       getIndonesiaSentimentHistory(90).catch(() => ({ results: [] })),
       getIndonesiaSources(7).catch(() => ({ results: [] })),
       getIndonesiaLanguages(7).catch(() => ({ results: [] })),
-      getLanguageSentiment(90).catch(() => ({ results: [] })),
-      getOutlets(90, 12).catch(() => ({ results: [] })),
+      getLanguageSentiment(INTEL_RANGE).catch(() => ({ results: [] })),
+      getOutlets(INTEL_RANGE, 12).catch(() => ({ results: [] })),
+      getToneDistribution(INTEL_RANGE).catch(() => EMPTY_DISTRIBUTION),
     ]);
 
   if (!summary) {
@@ -122,11 +132,15 @@ export async function IndonesiaLens() {
         <LanguageBreakdown languages={languages.results} />
       </div>
 
-      {/* Intelligence layer: tone by language (#7) + outlet bias (#8) */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <LanguageSentiment data={langTone.results} />
-        <OutletBias data={outlets.results} />
-      </div>
+      {/* Intelligence layer (#7 #8 #9) with a shared, adjustable time range */}
+      <IntelligencePanels
+        initial={{
+          languages: langTone.results,
+          outlets: outlets.results,
+          distribution,
+        }}
+        initialRange={INTEL_RANGE}
+      />
     </section>
   );
 }
