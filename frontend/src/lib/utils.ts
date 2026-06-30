@@ -48,3 +48,19 @@ export const TIMEZONE_LABEL = "WIB (UTC+7)";
 export function topicSlug(topic: string): string {
   return encodeURIComponent(topic.toLowerCase().trim().replace(/\s+/g, "-"));
 }
+
+/** Compact relative-time parts from an ISO timestamp (e.g. {n:12, unit:"m"}).
+ *  Returns null for missing/invalid input. Unit is language-agnostic. */
+export function relativeTimeParts(
+  iso: string | null | undefined,
+): { n: number; unit: "now" | "m" | "h" | "d" } | null {
+  if (!iso) return null;
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return null;
+  const mins = Math.floor((Date.now() - ts) / 60000);
+  if (mins <= 0) return { n: 0, unit: "now" };
+  if (mins < 60) return { n: mins, unit: "m" };
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return { n: hours, unit: "h" };
+  return { n: Math.floor(hours / 24), unit: "d" };
+}

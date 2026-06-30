@@ -7,11 +7,14 @@ import {
   getMovers,
   getOutlets,
   getToneDistribution,
+  getFreshness,
 } from "@/lib/api";
 import { StatCard } from "@/components/ui/StatCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LiveBadge } from "@/components/ui/LiveBadge";
+import { FreshnessStamp } from "@/components/ui/FreshnessStamp";
 import { formatNumber } from "@/lib/utils";
+import { getT } from "@/lib/i18n-server";
 import { SentimentGauge } from "./SentimentGauge";
 import { CoverageVolumeChart } from "./CoverageVolumeChart";
 import { SourceCountryMap } from "./SourceCountryMap";
@@ -32,6 +35,7 @@ const EMPTY_DISTRIBUTION = {
 
 /** Homepage hero section — the flagship Indonesia Global Lens. Server component. */
 export async function IndonesiaLens() {
+  const t = getT();
   const [
     summary,
     history,
@@ -41,6 +45,7 @@ export async function IndonesiaLens() {
     outlets,
     distribution,
     movers,
+    freshness,
   ] = await Promise.all([
     getIndonesiaSummary().catch(() => null),
     getIndonesiaSentimentHistory(90).catch(() => ({ results: [] })),
@@ -50,6 +55,7 @@ export async function IndonesiaLens() {
     getOutlets(INTEL_RANGE, 12).catch(() => ({ results: [] })),
     getToneDistribution(INTEL_RANGE).catch(() => EMPTY_DISTRIBUTION),
     getMovers(7).catch(() => ({ accelerating: [], cooling: [], window_days: 7 })),
+    getFreshness().catch(() => null),
   ]);
 
   if (!summary) {
@@ -81,17 +87,17 @@ export async function IndonesiaLens() {
       <div className="relative overflow-hidden rounded-lg border border-border bg-hero p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
           <span className="eyebrow text-signal-blue-bright">
-            Global Media Intelligence
+            {t("hero.eyebrow")}
           </span>
           <LiveBadge />
+          {freshness?.as_of && <FreshnessStamp iso={freshness.as_of} />}
         </div>
         <h1 className="mt-2 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-          How the world&apos;s media sees{" "}
-          <span className="text-gradient">Indonesia</span>
+          {t("hero.titlePre")}{" "}
+          <span className="text-gradient">{t("hero.country")}</span>
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
-          Real-time sentiment, volume, geography and language of global news
-          coverage — analysed across millions of GDELT articles, not headlines.
+          {t("hero.desc")}
         </p>
       </div>
 

@@ -131,6 +131,53 @@ export const getMovers = (window = 7) =>
     cooling: Momentum[];
   }>(`/api/indonesia/movers/?window=${window}`);
 
+// ---- Meta: data freshness + weekly digest -----------------------------------
+
+export type Freshness = {
+  as_of: string | null;
+  sources: {
+    events: string | null;
+    mentions: string | null;
+    snapshots: string | null;
+  };
+};
+export const getFreshness = () => apiGet<Freshness>("/api/meta/freshness/", 0);
+
+export type DigestTopic = { topic: string; avg_tone: number; volume: number };
+export type DigestLanguage = {
+  language: string;
+  count: number;
+  avg_tone: number | null;
+};
+export type DigestOutlet = {
+  domain: string;
+  country: string;
+  count: number;
+  avg_tone: number | null;
+};
+export type WeeklyDigest = {
+  period_days: number;
+  headline: {
+    tone_7d: number | null;
+    tone_30d: number | null;
+    articles_7d: number;
+    volume_change_pct: number | null;
+    volume_trend: Momentum["trend"] | null;
+    active_surges: number;
+  };
+  accelerating: Momentum[];
+  cooling: Momentum[];
+  most_positive_topic: DigestTopic | null;
+  most_negative_topic: DigestTopic | null;
+  most_positive_language: DigestLanguage | null;
+  most_negative_language: DigestLanguage | null;
+  most_positive_outlet: DigestOutlet | null;
+  most_negative_outlet: DigestOutlet | null;
+  as_of: string | null;
+};
+export const getWeeklyDigest = () =>
+  apiGet<WeeklyDigest>("/api/meta/digest/weekly/", 300);
+
 // ---- IKN Watch --------------------------------------------------------------
 
 export type IKNSummary = {
