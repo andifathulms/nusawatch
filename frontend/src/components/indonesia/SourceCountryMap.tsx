@@ -5,7 +5,7 @@ import type { SourceCountry } from "@/lib/api";
 export function SourceCountryMap({ sources }: { sources: SourceCountry[] }) {
   const points = sources.map((s) => ({ country: s.country, volume: s.count }));
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <h3 className="mb-1 text-sm font-semibold">Who covers Indonesia</h3>
       <p className="mb-3 text-xs text-text-muted">
         Source country by article volume, last 7 days

@@ -8,11 +8,16 @@ export async function IKNMiniPanel() {
   const summary = await getIKNSummary().catch(() => null);
 
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card nusawatch-card-hover p-5">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">IKN Watch</h3>
-        <Link href="/ikn" className="text-xs text-signal-blue hover:underline">
-          → Full IKN view
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <span className="text-signal-blue">◈</span> IKN Watch
+        </h3>
+        <Link
+          href="/ikn"
+          className="text-xs text-signal-blue transition-colors hover:text-signal-blue-bright"
+        >
+          Full view →
         </Link>
       </div>
       {summary ? (

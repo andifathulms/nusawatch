@@ -8,7 +8,7 @@ export function TopicDonut({ topics }: { topics: TopicCount[] }) {
     .map((t) => ({ name: t.topic, value: t.count }));
 
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <h3 className="mb-1 text-sm font-semibold">Topic breakdown</h3>
       <p className="mb-3 text-xs text-text-muted">Top themes, last 30 days</p>
       {data.length ? (

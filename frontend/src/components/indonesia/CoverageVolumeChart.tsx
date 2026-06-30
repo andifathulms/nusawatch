@@ -4,7 +4,7 @@ import type { TimePoint } from "@/lib/api";
 /** 90-day coverage volume line chart. */
 export function CoverageVolumeChart({ data }: { data: TimePoint[] }) {
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <h3 className="mb-1 text-sm font-semibold">Coverage volume — 90 days</h3>
       <p className="mb-3 text-xs text-text-muted">
         Daily article count mentioning Indonesia

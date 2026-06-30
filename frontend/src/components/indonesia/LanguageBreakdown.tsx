@@ -8,7 +8,7 @@ export function LanguageBreakdown({ languages }: { languages: LanguageCount[] })
     .map((l) => ({ label: l.language || "Unknown", value: l.count }));
 
   return (
-    <div className="sorot-card p-5">
+    <div className="nusawatch-card p-5">
       <h3 className="mb-1 text-sm font-semibold">Language breakdown</h3>
       <p className="mb-3 text-xs text-text-muted">
         Languages covering Indonesia, last 7 days
