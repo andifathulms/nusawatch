@@ -62,3 +62,34 @@ class IndonesiaLanguagesView(APIView):
     def get(self, request):
         days = int(request.query_params.get("days", 7))
         return Response({"results": selectors.language_breakdown(TOPIC, days)})
+
+
+def _topics_param(request):
+    """Optional ?topic=a,b filter → list[str] or None (all Indonesia coverage)."""
+    raw = request.query_params.get("topic", "").strip()
+    return [t.strip() for t in raw.split(",") if t.strip()] or None
+
+
+class IndonesiaLanguageSentimentView(APIView):
+    """Tone + volume split by language — how coverage reads across languages."""
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 90))
+        return Response(
+            {"results": selectors.language_sentiment(_topics_param(request), days)}
+        )
+
+
+class IndonesiaOutletsView(APIView):
+    """Tone + volume split by outlet — who frames Indonesia positively/negatively."""
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 90))
+        limit = int(request.query_params.get("limit", 12))
+        return Response(
+            {
+                "results": selectors.outlet_sentiment(
+                    _topics_param(request), days, limit
+                )
+            }
+        )

@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 
 from apps.snapshots.models import SurgeEvent, TopicSnapshot
 
+from . import selectors
 from .serializers import SurgeEventSerializer
 
 
@@ -20,6 +21,24 @@ class PulseSurgesView(APIView):
             qs = qs.filter(primary_country="ID")
         qs = qs.order_by("-surge_ratio", "-detected_at")[:limit]
         return Response({"results": SurgeEventSerializer(qs, many=True).data})
+
+
+class PulseSurgeArticlesView(APIView):
+    """The driver articles behind a single surge — the 'why' on expand."""
+
+    def get(self, request, pk):
+        try:
+            surge = SurgeEvent.objects.get(pk=pk)
+        except SurgeEvent.DoesNotExist:
+            return Response({"results": []}, status=404)
+        limit = int(request.query_params.get("limit", 4))
+        return Response(
+            {
+                "surge_id": surge.pk,
+                "topic_query": surge.topic_query,
+                "results": selectors.surge_driver_articles(surge, limit),
+            }
+        )
 
 
 class PulseHeatmapView(APIView):

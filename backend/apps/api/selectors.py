@@ -7,10 +7,11 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from urllib.parse import urlparse
 
-from django.db.models import Avg, Count, Sum
+from django.db.models import Avg, Count, Q, Sum
 
-from apps.events.models import RawGDELTEvent
+from apps.events.models import ArticleMention, RawGDELTEvent
 from apps.snapshots.models import TopicSnapshot
 
 # Minimum rows before a metric is surfaced as a fact.
@@ -143,3 +144,122 @@ def country_summary(country_code: str, days: int = 30) -> dict:
         "avg_tone": _round_tone(agg["tone"]),
         "reliable": (agg["n"] or 0) >= MIN_AGGREGATE_ROWS,
     }
+
+
+def _mention_qs(topics: list[str] | None, days: int):
+    """Article mentions within the window, optionally scoped to topic(s)."""
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    qs = ArticleMention.objects.filter(article_date__gte=since)
+    if topics:
+        qs = qs.filter(topic_query__in=topics)
+    return qs
+
+
+def language_sentiment(topics: list[str] | None = None, days: int = 90) -> list[dict]:
+    """Tone + volume grouped by article language.
+
+    Reveals whether coverage reads differently across languages (e.g. how
+    Indonesian-language media frames a story vs. English or Chinese).
+    """
+    rows = (
+        _mention_qs(topics, days)
+        .exclude(language="")
+        .values("language")
+        .annotate(count=Count("id"), avg_tone=Avg("tone"))
+        .order_by("-count")
+    )
+    return [
+        {
+            "language": r["language"],
+            "count": r["count"],
+            "avg_tone": _round_tone(r["avg_tone"]),
+        }
+        for r in rows
+    ]
+
+
+def outlet_sentiment(
+    topics: list[str] | None = None, days: int = 90, limit: int = 12
+) -> list[dict]:
+    """Tone + volume grouped by news outlet (domain) — who frames how."""
+    base = _mention_qs(topics, days).exclude(source_domain="")
+    rows = (
+        base.values("source_domain")
+        .annotate(count=Count("id"), avg_tone=Avg("tone"))
+        .order_by("-count")[:limit]
+    )
+    out = []
+    for r in rows:
+        # One outlet can publish from several source countries; show the dominant.
+        top_country = (
+            base.filter(source_domain=r["source_domain"])
+            .exclude(source_country="")
+            .values("source_country")
+            .annotate(n=Count("id"))
+            .order_by("-n")
+            .first()
+        )
+        out.append(
+            {
+                "domain": r["source_domain"],
+                "country": top_country["source_country"] if top_country else "",
+                "count": r["count"],
+                "avg_tone": _round_tone(r["avg_tone"]),
+            }
+        )
+    return out
+
+
+def surge_driver_articles(surge, limit: int = 4) -> list[dict]:
+    """The articles most likely driving a surge — the 'why' behind a spike.
+
+    Prefers real article mentions tagged with the surging topic; falls back to
+    high-reach raw events involving the surge's primary country so every surge
+    gets context.
+    """
+    mentions = list(
+        ArticleMention.objects.filter(topic_query=surge.topic_query)
+        .exclude(article_url="")
+        .order_by("-article_date")[:limit]
+    )
+    if mentions:
+        return [
+            {
+                "url": m.article_url,
+                "domain": m.source_domain,
+                "country": m.source_country,
+                "language": m.language,
+                "tone": _round_tone(m.tone),
+                "date": m.article_date.date().isoformat(),
+            }
+            for m in mentions
+        ]
+
+    qs = RawGDELTEvent.objects.exclude(source_url="")
+    if surge.primary_country:
+        qs = qs.filter(
+            Q(action_geo_country=surge.primary_country)
+            | Q(actor1_country=surge.primary_country)
+            | Q(actor2_country=surge.primary_country)
+        )
+    out: list[dict] = []
+    seen: set[str] = set()
+    # Over-fetch so de-duplication by URL still yields `limit` distinct stories.
+    for e in qs.order_by("-num_articles", "-event_date")[: limit * 6]:
+        if e.source_url in seen:
+            continue
+        seen.add(e.source_url)
+        domain = urlparse(e.source_url).netloc.replace("www.", "")
+        out.append(
+            {
+                "url": e.source_url,
+                "domain": domain,
+                "country": e.action_geo_country,
+                "language": "",
+                "tone": _round_tone(e.avg_tone),
+                "date": e.event_date.isoformat(),
+            }
+        )
+        if len(out) >= limit:
+            break
+    return out
