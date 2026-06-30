@@ -97,6 +97,22 @@ export const getOutlets = (days = 90, limit = 12, topic?: string) =>
     }`,
   );
 
+// Tone distribution histogram (#9).
+export type ToneBucket = { bin_start: number; bin_end: number; count: number };
+export type ToneDistribution = {
+  buckets: ToneBucket[];
+  total: number;
+  mean: number | null;
+  share_positive: number | null;
+  share_negative: number | null;
+};
+export const getToneDistribution = (days = 90, topic?: string) =>
+  apiGet<ToneDistribution>(
+    `/api/indonesia/tone/distribution/?days=${days}${
+      topic ? `&topic=${encodeURIComponent(topic)}` : ""
+    }`,
+  );
+
 // ---- IKN Watch --------------------------------------------------------------
 
 export type IKNSummary = {
