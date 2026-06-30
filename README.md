@@ -74,13 +74,27 @@ the stack is up. To pull data immediately:
 # Trigger one live 15-minute ingestion (async, via the worker)
 docker compose exec backend python -c "import django,os;os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings.local');django.setup();from apps.ingestion.tasks.gdelt_csv import ingest_gdelt_15min;print(ingest_gdelt_15min.delay().id)"
 
+# Verify BigQuery credentials (no query run)
+docker compose exec backend python manage.py gdelt_bootstrap --check
+
 # One-time historical bootstrap from BigQuery (requires GCP creds in secrets/)
 docker compose exec backend python manage.py gdelt_bootstrap
 ```
 
-> Note: live GDELT 15-minute files contain few Indonesia-specific events per
-> window — coverage builds up over time, or use `gdelt_bootstrap` for history.
-> Surge detection needs a 7-day baseline before it will flag surges.
+### Instant demo data (no BigQuery needed)
+
+Live GDELT 15-minute files contain few Indonesia-specific events per window, and
+surge detection needs a 7-day baseline before it flags anything. To populate
+realistic history immediately — timelines, source maps, comparisons, and active
+surges:
+
+```bash
+docker compose exec backend python manage.py gdelt_synthetic_backfill --days 90
+docker compose exec backend python manage.py gdelt_synthetic_backfill --clear   # remove it
+```
+
+Synthetic events use a reserved id range (`>= 9_000_000_000`), so `--clear`
+removes only synthetic rows and never touches real ingested data.
 
 ## Documentation
 
