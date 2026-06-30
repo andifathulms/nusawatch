@@ -4,6 +4,9 @@ import { TimeseriesChart } from "@/components/charts/TimeseriesChart";
 import { BarList } from "@/components/charts/BarList";
 import { StatCard } from "@/components/ui/StatCard";
 import { WatchButton } from "@/components/ui/WatchButton";
+import { MomentumBadge } from "@/components/ui/MomentumBadge";
+import { SurgeBadge } from "@/components/ui/SurgeBadge";
+import { DriverArticleList } from "@/components/ui/DriverArticleList";
 import { formatNumber } from "@/lib/utils";
 import { parseSeenDate } from "@/lib/gdelt";
 
@@ -19,9 +22,13 @@ export function TopicDetail({ report }: { report: TopicReport }) {
       <header className="flex items-start justify-between gap-3">
         <div>
           <div className="eyebrow text-signal-blue-bright">Topic report</div>
-          <h1 className="text-3xl font-bold capitalize tracking-tight text-gradient">
-            {report.query}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-bold capitalize tracking-tight text-gradient">
+              {report.query}
+            </h1>
+            {report.momentum && <MomentumBadge momentum={report.momentum} />}
+            {report.surge && <SurgeBadge ratio={report.surge.surge_ratio} />}
+          </div>
           <p className="mt-1 text-sm text-text-secondary">
             How this topic is spreading across the world&apos;s media.
           </p>
@@ -38,6 +45,21 @@ export function TopicDetail({ report }: { report: TopicReport }) {
         <StatCard label="Languages" value={report.languages.length} />
         <StatCard label="Top domains" value={report.top_domains.length} />
       </div>
+
+      {report.drivers.length > 0 && (
+        <div className="nusawatch-card p-5">
+          <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold">
+            <span className="text-surge-purple">◆</span> What&apos;s driving this
+            coverage
+          </h3>
+          <p className="mb-3 text-xs text-text-muted">
+            {report.surge
+              ? "This topic is surging — representative articles behind it"
+              : "Representative recent articles"}
+          </p>
+          <DriverArticleList articles={report.drivers} />
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="nusawatch-card p-5">

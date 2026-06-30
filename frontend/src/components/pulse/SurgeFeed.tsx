@@ -5,16 +5,17 @@ import Link from "next/link";
 import {
   getSurgeArticles,
   type Surge,
-  type SurgeArticle,
+  type DriverArticle,
 } from "@/lib/api";
 import { SurgeBadge } from "@/components/ui/SurgeBadge";
 import { ToneScore } from "@/components/ui/ToneScore";
 import { CountryFlag } from "@/components/ui/CountryFlag";
+import { DriverArticleList } from "@/components/ui/DriverArticleList";
 
 /** A single surge row with an expandable "why" — the articles driving it (#10). */
 function SurgeRow({ surge, rank }: { surge: Surge; rank: number }) {
   const [open, setOpen] = useState(false);
-  const [articles, setArticles] = useState<SurgeArticle[] | null>(null);
+  const [articles, setArticles] = useState<DriverArticle[] | null>(null);
   const [loading, setLoading] = useState(false);
 
   const toggle = async () => {
@@ -78,31 +79,11 @@ function SurgeRow({ surge, rank }: { surge: Surge; rank: number }) {
               <div className="skeleton h-3 w-4/5" />
             </div>
           )}
-          {!loading && articles && articles.length === 0 && (
-            <div className="text-xs text-text-muted">
-              No sample articles available for this surge.
-            </div>
-          )}
-          {!loading && articles && articles.length > 0 && (
-            <ul className="space-y-1.5">
-              {articles.map((a, i) => (
-                <li key={`${a.url}-${i}`} className="flex items-center gap-2">
-                  <ToneScore value={a.tone} />
-                  <a
-                    href={a.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-w-0 flex-1 truncate text-xs text-signal-blue transition-colors hover:text-signal-blue-bright"
-                    title={a.url}
-                  >
-                    {a.domain || a.url}
-                  </a>
-                  <span className="shrink-0 text-[10px] text-text-muted">
-                    {a.date}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          {!loading && articles && (
+            <DriverArticleList
+              articles={articles}
+              emptyText="No sample articles available for this surge."
+            />
           )}
         </div>
       )}
