@@ -7,6 +7,7 @@ service account JSON with BigQuery read access.
 from __future__ import annotations
 
 import logging
+import os
 from datetime import date, timedelta
 
 from celery import shared_task
@@ -14,11 +15,57 @@ from celery import shared_task
 logger = logging.getLogger("apps.ingestion")
 
 
+class BigQueryCredentialError(RuntimeError):
+    """Raised when BigQuery credentials are missing or unusable."""
+
+
+def check_bigquery_credentials() -> tuple[bool, str]:
+    """Verify BigQuery is usable before attempting a query.
+
+    Returns (ok, message). Checks, in order: the google-cloud-bigquery package
+    is importable, GOOGLE_APPLICATION_CREDENTIALS is set and points at a real
+    file, and a client can be constructed. Never raises — callers decide how to
+    react (the bootstrap command prints guidance and exits cleanly).
+    """
+    try:
+        from google.cloud import bigquery  # noqa: F401
+    except ImportError:
+        return False, (
+            "google-cloud-bigquery is not installed. Add it to requirements.txt "
+            "and rebuild the backend image."
+        )
+
+    cred_path = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "")
+    if not cred_path:
+        return False, (
+            "GOOGLE_APPLICATION_CREDENTIALS is not set. Point it at a GCP service "
+            "account JSON with BigQuery read access (mounted under secrets/)."
+        )
+    if not os.path.isfile(cred_path):
+        return False, (
+            f"GOOGLE_APPLICATION_CREDENTIALS={cred_path} does not exist. "
+            "Place the service account JSON there (see docker-compose secrets volume)."
+        )
+
+    project = os.environ.get("BIGQUERY_PROJECT_ID", "")
+    try:
+        from google.cloud import bigquery
+
+        bigquery.Client(project=project or None)
+    except Exception as exc:  # noqa: BLE001
+        return False, f"Could not initialise the BigQuery client: {exc}"
+
+    return True, f"BigQuery credentials OK (project={project or 'from-credentials'})."
+
+
 def _bigquery_client():
     # Imported lazily so the app boots without BigQuery deps in dev.
     from google.cloud import bigquery
 
-    return bigquery.Client()
+    ok, message = check_bigquery_credentials()
+    if not ok:
+        raise BigQueryCredentialError(message)
+    return bigquery.Client(project=os.environ.get("BIGQUERY_PROJECT_ID") or None)
 
 
 def run_query_to_events(sql: str) -> tuple[int, int]:
