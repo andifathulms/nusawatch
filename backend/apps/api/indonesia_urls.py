@@ -6,6 +6,7 @@ from .indonesia_views import (
     IndonesiaOutletsView,
     IndonesiaSentimentHistoryView,
     IndonesiaSourcesView,
+    IndonesiaMoversView,
     IndonesiaSummaryView,
     IndonesiaToneDistributionView,
     IndonesiaTopicsView,
@@ -32,4 +33,5 @@ urlpatterns = [
         IndonesiaToneDistributionView.as_view(),
         name="indonesia-tone-distribution",
     ),
+    path("movers/", IndonesiaMoversView.as_view(), name="indonesia-movers"),
 ]

@@ -9,8 +9,50 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.ingestion.tasks.gdelt_doc_api import search_articles
+from apps.snapshots.models import SurgeEvent
 
 from . import selectors
+
+
+def _seen_to_iso(seendate: str) -> str:
+    """GDELT seendate (YYYYMMDDTHHMMSSZ) → ISO date, best-effort."""
+    if seendate and len(seendate) >= 8:
+        return f"{seendate[0:4]}-{seendate[4:6]}-{seendate[6:8]}"
+    return ""
+
+
+def _topic_drivers(query: str, articles: list) -> list[dict]:
+    """Driver articles for a topic: tagged mentions (with tone) if available,
+    otherwise the topic-specific DOC results (no tone)."""
+    drivers = selectors.driver_articles(query.lower(), limit=4, fallback_events=False)
+    if drivers:
+        return drivers
+    return [
+        {
+            "url": a.get("url"),
+            "domain": a.get("domain"),
+            "country": a.get("sourcecountry"),
+            "language": a.get("language"),
+            "tone": None,
+            "date": _seen_to_iso(a.get("seendate", "")),
+        }
+        for a in articles[:4]
+        if a.get("url")
+    ]
+
+
+def _active_surge(query: str):
+    surge = (
+        SurgeEvent.objects.filter(topic_query=query.lower(), is_active=True)
+        .order_by("-surge_ratio")
+        .first()
+    )
+    if not surge:
+        return None
+    return {
+        "surge_ratio": round(surge.surge_ratio, 1),
+        "primary_country": surge.primary_country,
+    }
 
 
 def _domain_breakdown(articles):
@@ -59,6 +101,9 @@ class TopicSearchView(APIView):
                     for a in articles[:10]
                 ],
                 "local_history": selectors.sentiment_history(query.lower(), 90),
+                "momentum": selectors.topic_momentum(query.lower(), 7),
+                "surge": _active_surge(query),
+                "drivers": _topic_drivers(query, articles),
                 "disclaimer": (
                     "Data sourced from GDELT Project. Aggregated signals only — "
                     "not a substitute for primary source verification."

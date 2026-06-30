@@ -242,15 +242,21 @@ def tone_distribution(topics: list[str] | None = None, days: int = 90) -> dict:
     }
 
 
-def surge_driver_articles(surge, limit: int = 4) -> list[dict]:
-    """The articles most likely driving a surge — the 'why' behind a spike.
+def driver_articles(
+    topic_query: str,
+    primary_country: str | None = None,
+    limit: int = 4,
+    fallback_events: bool = True,
+) -> list[dict]:
+    """The articles most likely driving coverage of a topic — the 'why'.
 
-    Prefers real article mentions tagged with the surging topic; falls back to
-    high-reach raw events involving the surge's primary country so every surge
-    gets context.
+    Prefers real article mentions tagged with the topic (these carry tone).
+    When there are none and ``fallback_events`` is set, falls back to high-reach
+    raw events involving ``primary_country`` so a surge always gets context.
+    Topic pages pass ``fallback_events=False`` and supply their own DOC articles.
     """
     mentions = list(
-        ArticleMention.objects.filter(topic_query=surge.topic_query)
+        ArticleMention.objects.filter(topic_query=topic_query)
         .exclude(article_url="")
         .order_by("-article_date")[:limit]
     )
@@ -267,12 +273,15 @@ def surge_driver_articles(surge, limit: int = 4) -> list[dict]:
             for m in mentions
         ]
 
+    if not fallback_events:
+        return []
+
     qs = RawGDELTEvent.objects.exclude(source_url="")
-    if surge.primary_country:
+    if primary_country:
         qs = qs.filter(
-            Q(action_geo_country=surge.primary_country)
-            | Q(actor1_country=surge.primary_country)
-            | Q(actor2_country=surge.primary_country)
+            Q(action_geo_country=primary_country)
+            | Q(actor1_country=primary_country)
+            | Q(actor2_country=primary_country)
         )
     out: list[dict] = []
     seen: set[str] = set()
@@ -295,3 +304,86 @@ def surge_driver_articles(surge, limit: int = 4) -> list[dict]:
         if len(out) >= limit:
             break
     return out
+
+
+def surge_driver_articles(surge, limit: int = 4) -> list[dict]:
+    """Driver articles behind a surge — see :func:`driver_articles`."""
+    return driver_articles(surge.topic_query, surge.primary_country, limit)
+
+
+# ---- Momentum / velocity (#11) ----------------------------------------------
+
+# Trend thresholds on window-over-window volume change.
+_ACCEL_PCT = 25.0
+_COOL_PCT = -25.0
+
+
+def topic_momentum(topic: str, window: int = 7) -> dict | None:
+    """Volume momentum: the recent N-day window vs. the preceding N days.
+
+    Returns the percentage change, per-day velocity and a trend label
+    (accelerating / steady / cooling). None when there's no volume either side.
+    """
+    now = datetime.now(timezone.utc)
+    recent_start = now - timedelta(days=window)
+    prior_start = now - timedelta(days=window * 2)
+    qs = TopicSnapshot.objects.filter(topic_query=topic)
+    current = int(
+        qs.filter(snapshot_date__gte=recent_start).aggregate(v=Sum("article_count"))[
+            "v"
+        ]
+        or 0
+    )
+    previous = int(
+        qs.filter(
+            snapshot_date__gte=prior_start, snapshot_date__lt=recent_start
+        ).aggregate(v=Sum("article_count"))["v"]
+        or 0
+    )
+    if current == 0 and previous == 0:
+        return None
+
+    change_pct = round((current - previous) / previous * 100, 1) if previous else None
+    velocity = round((current - previous) / window, 1)
+    if change_pct is None:
+        trend = "accelerating" if current else "steady"
+    elif change_pct >= _ACCEL_PCT:
+        trend = "accelerating"
+    elif change_pct <= _COOL_PCT:
+        trend = "cooling"
+    else:
+        trend = "steady"
+
+    return {
+        "topic": topic,
+        "window_days": window,
+        "current_volume": current,
+        "previous_volume": previous,
+        "change_pct": change_pct,
+        "velocity_per_day": velocity,
+        "trend": trend,
+    }
+
+
+def topic_movers(window: int = 7) -> dict:
+    """Fastest-accelerating and fastest-cooling watched topics."""
+    from apps.ingestion.parsers import WATCHED_TOPICS
+
+    rows = []
+    for topic in WATCHED_TOPICS:
+        m = topic_momentum(topic, window)
+        if m and m["change_pct"] is not None:
+            m["avg_tone"] = rolling_tone(topic, window)
+            rows.append(m)
+    accelerating = sorted(
+        (r for r in rows if r["trend"] == "accelerating"),
+        key=lambda x: -x["change_pct"],
+    )
+    cooling = sorted(
+        (r for r in rows if r["trend"] == "cooling"), key=lambda x: x["change_pct"]
+    )
+    return {
+        "window_days": window,
+        "accelerating": accelerating[:8],
+        "cooling": cooling[:8],
+    }

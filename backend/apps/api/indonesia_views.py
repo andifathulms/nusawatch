@@ -103,3 +103,11 @@ class IndonesiaToneDistributionView(APIView):
         return Response(
             selectors.tone_distribution(_topics_param(request), days)
         )
+
+
+class IndonesiaMoversView(APIView):
+    """Fastest-accelerating and -cooling watched topics by volume (#11)."""
+
+    def get(self, request):
+        window = int(request.query_params.get("window", 7))
+        return Response(selectors.topic_movers(window))
