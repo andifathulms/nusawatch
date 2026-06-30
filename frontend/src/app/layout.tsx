@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/ui/SiteHeader";
 import { SurgeTicker } from "@/components/pulse/SurgeTicker";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { Disclaimer } from "@/components/ui/Disclaimer";
+import { LocaleProvider } from "@/lib/i18n-client";
+import { getLocale } from "@/lib/i18n-server";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,16 +38,19 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const locale = getLocale();
   return (
-    <html lang="en" className={`${inter.variable} ${dmMono.variable}`}>
+    <html lang={locale} className={`${inter.variable} ${dmMono.variable}`}>
       <body className="min-h-screen bg-void bg-aurora bg-fixed text-text-primary">
-        <SiteHeader />
-        <Suspense fallback={null}>
-          <SurgeTicker />
-        </Suspense>
-        <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
-        <Disclaimer />
-        <CommandPalette />
+        <LocaleProvider initial={locale}>
+          <SiteHeader />
+          <Suspense fallback={null}>
+            <SurgeTicker />
+          </Suspense>
+          <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
+          <Disclaimer />
+          <CommandPalette />
+        </LocaleProvider>
       </body>
     </html>
   );
