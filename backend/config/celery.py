@@ -21,6 +21,10 @@ app.conf.beat_schedule = {
         "task": "apps.ingestion.tasks.gdelt_csv.ingest_gdelt_15min",
         "schedule": crontab(minute="*/15"),
     },
+    "hourly-doc-article-sweep": {
+        "task": "apps.ingestion.tasks.gdelt_doc_api.fetch_watched_topic_articles",
+        "schedule": crontab(minute=5),  # once an hour, offset from ingestion
+    },
     "daily-snapshot-rebuild": {
         "task": "apps.ingestion.tasks.gdelt_csv.sync_topic_snapshots",
         "schedule": crontab(hour=3, minute=0),  # 03:00 WIB

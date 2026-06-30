@@ -11,12 +11,13 @@ from .gdelt_csv import (
     rebuild_topic_snapshots,
     sync_topic_snapshots,
 )
-from .gdelt_doc_api import fetch_topic_articles
+from .gdelt_doc_api import fetch_topic_articles, fetch_watched_topic_articles
 
 __all__ = [
     "ingest_gdelt_15min",
     "rebuild_topic_snapshots",
     "sync_topic_snapshots",
     "fetch_topic_articles",
+    "fetch_watched_topic_articles",
     "bigquery_historical_pull",
 ]

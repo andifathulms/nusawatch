@@ -54,3 +54,11 @@ class IndonesiaTopicsView(APIView):
     def get(self, request):
         days = int(request.query_params.get("days", 30))
         return Response({"results": selectors.topic_breakdown_for_indonesia(days)})
+
+
+class IndonesiaLanguagesView(APIView):
+    """Language breakdown of Indonesia coverage (from DOC API mentions)."""
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 7))
+        return Response({"results": selectors.language_breakdown(TOPIC, days)})

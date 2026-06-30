@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.events.models import RawGDELTEvent
+from apps.events.models import ArticleMention, RawGDELTEvent
 from apps.snapshots.models import SurgeEvent, TopicSnapshot
 
 SYNTHETIC_ID_BASE = 9_000_000_000  # reserved id range for synthetic events
@@ -67,6 +67,20 @@ COMPARE_COUNTRIES = {
     "ID": 1.2, "MY": -0.7, "VN": 0.6, "TH": 0.1, "PH": -0.4, "SG": 1.8,
 }
 
+# IKN topics get synthetic ArticleMentions so framing/article-samples populate.
+IKN_TOPICS = ["nusantara", "ikn", "ibu kota nusantara"]
+# URL fragments carrying framing keywords (see analytics.framing.FRAMES).
+FRAME_FRAGMENTS = [
+    "investment-billion-infrastructure",
+    "forest-deforestation-carbon",
+    "government-policy-president",
+    "flood-disaster-relief",
+    "indigenous-community-rights",
+    "construction-milestone-complete",
+]
+MENTION_LANGUAGES = ["English", "Indonesian", "Chinese", "Japanese", "Arabic"]
+MENTION_COUNTRIES = ["Australia", "Singapore", "United States", "China", "Indonesia", "Japan"]
+
 # Topics that get an active demo surge, with target ratio + primary country.
 DEMO_SURGES = [
     ("rupiah", 3.4, "ID", -1.6),
@@ -110,12 +124,14 @@ class Command(BaseCommand):
 
         snap_count = self._backfill_snapshots(rng, days, now)
         event_count = self._backfill_events(rng, now)
+        mention_count = self._backfill_mentions(rng, now)
         surge_count = self._backfill_surges(now)
 
         self.stdout.write(
             self.style.SUCCESS(
                 f"Synthetic backfill complete: {snap_count} snapshots, "
-                f"{event_count} events, {surge_count} active surges over {days} days."
+                f"{event_count} events, {mention_count} mentions, "
+                f"{surge_count} active surges over {days} days."
             )
         )
         self.stdout.write(
@@ -198,6 +214,31 @@ class Command(BaseCommand):
         self.stdout.write(f"  events: {written}")
         return written
 
+    def _backfill_mentions(self, rng, now) -> int:
+        """Synthetic ArticleMention rows for IKN topics (framing + samples)."""
+        written = 0
+        for topic in IKN_TOPICS:
+            for i in range(40):
+                seen = now - timedelta(days=rng.randint(0, 60), hours=rng.randint(0, 23))
+                fragment = rng.choice(FRAME_FRAGMENTS)
+                domain = rng.choice(DOMAINS)
+                url = f"https://{domain}/ikn/{fragment}/{topic.replace(' ', '-')}-{i}"
+                ArticleMention.objects.update_or_create(
+                    article_url=url,
+                    topic_query=topic,
+                    defaults={
+                        "article_date": seen,
+                        "source_domain": domain,
+                        "source_country": rng.choice(MENTION_COUNTRIES),
+                        "language": rng.choice(MENTION_LANGUAGES),
+                        "tone": round(rng.uniform(-4, 4), 2),
+                        "themes": rng.sample(THEMES, 3),
+                    },
+                )
+                written += 1
+        self.stdout.write(f"  mentions: {written}")
+        return written
+
     def _backfill_surges(self, now) -> int:
         written = 0
         for topic, ratio, country, tone in DEMO_SURGES:
@@ -231,6 +272,10 @@ class Command(BaseCommand):
 
     def _clear(self):
         ev = RawGDELTEvent.objects.filter(gdelt_event_id__gte=SYNTHETIC_ID_BASE).delete()
+        # Synthetic mentions carry the /ikn/ path marker.
+        mentions = ArticleMention.objects.filter(
+            topic_query__in=IKN_TOPICS, article_url__contains="/ikn/"
+        ).delete()
         surges = SurgeEvent.objects.filter(
             topic_query__in=[t for t, *_ in DEMO_SURGES]
         ).delete()
@@ -239,8 +284,8 @@ class Command(BaseCommand):
         ).delete()
         self.stdout.write(
             self.style.WARNING(
-                f"Cleared synthetic data: events={ev[0]}, surges={surges[0]}, "
-                f"snapshots={snaps[0]}."
+                f"Cleared synthetic data: events={ev[0]}, mentions={mentions[0]}, "
+                f"surges={surges[0]}, snapshots={snaps[0]}."
             )
         )
 

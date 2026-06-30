@@ -91,6 +91,22 @@ def source_country_breakdown(topic: str, days: int = 7) -> list[dict]:
     return [{"country": c, "count": n} for c, n in counter.most_common(60)]
 
 
+def language_breakdown(topic: str, days: int = 7) -> list[dict]:
+    """Aggregate the languages JSON across recent snapshots → ranked list.
+
+    Populated from ArticleMention (DOC API) data merged into snapshots; empty
+    until the DOC article sweep has run.
+    """
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    counter: Counter = Counter()
+    for langs in TopicSnapshot.objects.filter(
+        topic_query=topic, snapshot_date__gte=since
+    ).values_list("languages", flat=True):
+        for language, count in (langs or {}).items():
+            counter[language] += count
+    return [{"language": lang, "count": n} for lang, n in counter.most_common(20)]
+
+
 def topic_breakdown_for_indonesia(days: int = 30) -> list[dict]:
     """Volume per watched topic over N days (Indonesia theme breakdown)."""
     from apps.ingestion.parsers import WATCHED_TOPICS

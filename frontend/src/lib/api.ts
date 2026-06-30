@@ -66,6 +66,10 @@ export const getIndonesiaSources = (days = 7) =>
 export const getIndonesiaTopics = (days = 30) =>
   apiGet<{ results: TopicCount[] }>(`/api/indonesia/topics/?days=${days}`);
 
+export type LanguageCount = { language: string; count: number };
+export const getIndonesiaLanguages = (days = 7) =>
+  apiGet<{ results: LanguageCount[] }>(`/api/indonesia/languages/?days=${days}`);
+
 // ---- IKN Watch --------------------------------------------------------------
 
 export type IKNSummary = {

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .indonesia_views import (
+    IndonesiaLanguagesView,
     IndonesiaSentimentHistoryView,
     IndonesiaSourcesView,
     IndonesiaSummaryView,
@@ -16,4 +17,5 @@ urlpatterns = [
     ),
     path("sources/", IndonesiaSourcesView.as_view(), name="indonesia-sources"),
     path("topics/", IndonesiaTopicsView.as_view(), name="indonesia-topics"),
+    path("languages/", IndonesiaLanguagesView.as_view(), name="indonesia-languages"),
 ]

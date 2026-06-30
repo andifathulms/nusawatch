@@ -106,6 +106,37 @@ def _aggregate_snapshot(topic: str, events: list[RawGDELTEvent]) -> dict:
     }
 
 
+def _article_breakdown(topic: str, day: date) -> dict:
+    """Language + theme breakdown for a topic/day from ArticleMention (DOC API).
+
+    The Event CSV carries no language or GKG theme data, so the language
+    breakdown and richer themes come from article-level mentions when present.
+    Returns {} keys when no mentions exist, leaving the CSV-derived payload as-is.
+    """
+    from apps.events.models import ArticleMention
+
+    mentions = ArticleMention.objects.filter(
+        topic_query=topic,
+        article_date__date=day,
+    )
+    languages = Counter()
+    themes = Counter()
+    for lang, theme_list in mentions.values_list("language", "themes"):
+        if lang:
+            languages[lang] += 1
+        for theme in theme_list or []:
+            themes[theme] += 1
+
+    out = {}
+    if languages:
+        out["languages"] = dict(languages.most_common(20))
+    if themes:
+        out["top_themes"] = [
+            {"theme": t, "count": c} for t, c in themes.most_common(10)
+        ]
+    return out
+
+
 @shared_task
 def rebuild_topic_snapshots(target_date: str | None = None):
     """Aggregate TopicSnapshot rows from RawGDELTEvent for one day.
@@ -139,6 +170,8 @@ def rebuild_topic_snapshots(target_date: str | None = None):
         if not events:
             continue
         payload = _aggregate_snapshot(topic, events)
+        # Merge article-level language/theme data from DOC API mentions.
+        payload.update(_article_breakdown(topic, day))
         with transaction.atomic():
             TopicSnapshot.objects.update_or_create(
                 topic_query=topic,

@@ -1,4 +1,5 @@
 import {
+  getIndonesiaLanguages,
   getIndonesiaSentimentHistory,
   getIndonesiaSources,
   getIndonesiaSummary,
@@ -9,13 +10,15 @@ import { SentimentGauge } from "./SentimentGauge";
 import { CoverageVolumeChart } from "./CoverageVolumeChart";
 import { SourceCountryMap } from "./SourceCountryMap";
 import { TopicDonut } from "./TopicDonut";
+import { LanguageBreakdown } from "./LanguageBreakdown";
 
 /** Homepage hero section — the flagship Indonesia Global Lens. Server component. */
 export async function IndonesiaLens() {
-  const [summary, history, sources] = await Promise.all([
+  const [summary, history, sources, languages] = await Promise.all([
     getIndonesiaSummary().catch(() => null),
     getIndonesiaSentimentHistory(90).catch(() => ({ results: [] })),
     getIndonesiaSources(7).catch(() => ({ results: [] })),
+    getIndonesiaLanguages(7).catch(() => ({ results: [] })),
   ]);
 
   if (!summary) {
@@ -60,7 +63,10 @@ export async function IndonesiaLens() {
         <TopicDonut topics={summary.topic_breakdown} />
       </div>
 
-      <CoverageVolumeChart data={history.results} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <CoverageVolumeChart data={history.results} />
+        <LanguageBreakdown languages={languages.results} />
+      </div>
     </section>
   );
 }
