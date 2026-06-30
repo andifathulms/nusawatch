@@ -1,4 +1,8 @@
-"""Tests for surge detection (database-backed)."""
+"""Tests for surge detection (database-backed).
+
+Surge is day-aware: today's daily volume vs the average daily volume over the
+preceding baseline window.
+"""
 from datetime import timedelta
 
 from django.test import TestCase
@@ -21,31 +25,41 @@ def make_snapshot(topic, when, count, tone=0.0, countries=None):
     )
 
 
+def seed_baseline(topic, per_day, countries=None):
+    """Snapshots for days 2..7 ago (the baseline window, excludes today)."""
+    now = timezone.now()
+    for d in range(2, 8):
+        make_snapshot(topic, now - timedelta(days=d), per_day, countries=countries)
+
+
 class CalculateSurgeScoreTests(TestCase):
-    def test_spike_against_baseline_scores_above_threshold(self):
-        now = timezone.now()
-        for d in range(1, 7):  # 7-day baseline, all older than the 6h window
-            make_snapshot(TOPIC, now - timedelta(days=d), count=50)
-        make_snapshot(TOPIC, now - timedelta(hours=1), count=40)  # recent spike
+    def test_today_double_the_baseline_scores_above_threshold(self):
+        seed_baseline(TOPIC, per_day=50)
+        make_snapshot(TOPIC, timezone.now(), count=120)  # today ~2.4x
+        self.assertGreaterEqual(surge.calculate_surge_score(TOPIC), surge.SURGE_THRESHOLD)
 
-        score = surge.calculate_surge_score(TOPIC)
-        self.assertGreaterEqual(score, surge.SURGE_THRESHOLD)
-
-    def test_quiet_topic_scores_low(self):
-        now = timezone.now()
-        for d in range(1, 7):
-            make_snapshot(TOPIC, now - timedelta(days=d), count=50)
-        # tiny recent volume → below threshold
-        make_snapshot(TOPIC, now - timedelta(hours=1), count=1)
+    def test_typical_day_scores_near_one(self):
+        seed_baseline(TOPIC, per_day=50)
+        make_snapshot(TOPIC, timezone.now(), count=52)
         self.assertLess(surge.calculate_surge_score(TOPIC), surge.SURGE_THRESHOLD)
+
+    def test_no_baseline_returns_zero(self):
+        # Only today's snapshot, no history → no usable baseline.
+        make_snapshot(TOPIC, timezone.now(), count=999)
+        self.assertEqual(surge.calculate_surge_score(TOPIC), 0.0)
+
+    def test_spike_does_not_inflate_its_own_baseline(self):
+        # Baseline excludes the recent window, so today's spike is judged
+        # against the quiet prior days only.
+        seed_baseline(TOPIC, per_day=10)
+        make_snapshot(TOPIC, timezone.now(), count=40)
+        self.assertGreaterEqual(surge.calculate_surge_score(TOPIC), 3.0)
 
 
 class RunSurgeDetectionTests(TestCase):
     def test_creates_surge_event_when_spiking(self):
-        now = timezone.now()
-        for d in range(1, 7):
-            make_snapshot(TOPIC, now - timedelta(days=d), count=50, countries={"ID": 30})
-        make_snapshot(TOPIC, now - timedelta(hours=1), count=45, countries={"ID": 30})
+        seed_baseline(TOPIC, per_day=50, countries={"ID": 30})
+        make_snapshot(TOPIC, timezone.now(), count=140, countries={"ID": 30})
 
         result = run_surge_detection()
         self.assertGreaterEqual(result["new_surges"], 1)
@@ -54,23 +68,18 @@ class RunSurgeDetectionTests(TestCase):
         self.assertEqual(ev.primary_country, "ID")
 
     def test_suppresses_surge_below_min_baseline(self):
-        now = timezone.now()
-        # baseline average well below MIN_BASELINE_ARTICLES
-        for d in range(1, 7):
-            make_snapshot(TOPIC, now - timedelta(days=d), count=2)
-        make_snapshot(TOPIC, now - timedelta(hours=1), count=20)
+        seed_baseline(TOPIC, per_day=2)  # avg 2 < MIN_BASELINE_ARTICLES
+        make_snapshot(TOPIC, timezone.now(), count=20)
 
         run_surge_detection()
         self.assertEqual(SurgeEvent.objects.filter(topic_query=TOPIC).count(), 0)
 
     def test_does_not_duplicate_active_surge(self):
-        now = timezone.now()
-        for d in range(1, 7):
-            make_snapshot(TOPIC, now - timedelta(days=d), count=50)
-        make_snapshot(TOPIC, now - timedelta(hours=1), count=45)
+        seed_baseline(TOPIC, per_day=50)
+        make_snapshot(TOPIC, timezone.now(), count=140)
 
         run_surge_detection()
-        run_surge_detection()  # second pass within the 6h window
+        run_surge_detection()  # second pass within the dedup window
         self.assertEqual(
             SurgeEvent.objects.filter(topic_query=TOPIC, is_active=True).count(), 1
         )
