@@ -96,6 +96,16 @@ docker compose exec backend python manage.py gdelt_synthetic_backfill --clear   
 Synthetic events use a reserved id range (`>= 9_000_000_000`), so `--clear`
 removes only synthetic rows and never touches real ingested data.
 
+## Running tests
+
+```bash
+docker compose exec backend python manage.py test apps
+```
+
+Covers the GDELT parser (column positions + relevance filter — the regressions
+that previously corrupted ingested data), the framing classifier, surge
+detection, read selectors, and all API endpoints (DOC API mocked, no network).
+
 ## Documentation
 
 - [PRD.md](PRD.md) — product requirements
