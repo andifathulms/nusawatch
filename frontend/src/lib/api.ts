@@ -70,6 +70,33 @@ export type LanguageCount = { language: string; count: number };
 export const getIndonesiaLanguages = (days = 7) =>
   apiGet<{ results: LanguageCount[] }>(`/api/indonesia/languages/?days=${days}`);
 
+// ---- Language sentiment split (#7) & Outlet bias lens (#8) -------------------
+
+export type LanguageTone = {
+  language: string;
+  count: number;
+  avg_tone: number | null;
+};
+export const getLanguageSentiment = (days = 90, topic?: string) =>
+  apiGet<{ results: LanguageTone[] }>(
+    `/api/indonesia/languages/sentiment/?days=${days}${
+      topic ? `&topic=${encodeURIComponent(topic)}` : ""
+    }`,
+  );
+
+export type OutletTone = {
+  domain: string;
+  country: string;
+  count: number;
+  avg_tone: number | null;
+};
+export const getOutlets = (days = 90, limit = 12, topic?: string) =>
+  apiGet<{ results: OutletTone[] }>(
+    `/api/indonesia/outlets/?days=${days}&limit=${limit}${
+      topic ? `&topic=${encodeURIComponent(topic)}` : ""
+    }`,
+  );
+
 // ---- IKN Watch --------------------------------------------------------------
 
 export type IKNSummary = {
@@ -112,6 +139,21 @@ export const getPulseSurges = (onlyIndonesia = false) =>
 export type HeatPoint = { country: string; volume: number; avg_tone: number | null };
 export const getPulseHeatmap = () =>
   apiGet<{ results: HeatPoint[] }>("/api/pulse/heatmap/", 0);
+
+// Surge explainers (#10) — driver articles behind a single surge.
+export type SurgeArticle = {
+  url: string;
+  domain: string;
+  country: string;
+  language: string;
+  tone: number | null;
+  date: string;
+};
+export const getSurgeArticles = (id: number, limit = 4) =>
+  apiGet<{ surge_id: number; topic_query: string; results: SurgeArticle[] }>(
+    `/api/pulse/surges/${id}/articles/?limit=${limit}`,
+    0,
+  );
 
 export type Extreme = { topic: string; avg_tone: number; article_count: number };
 export const getPulseExtremes = () =>
