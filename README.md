@@ -96,6 +96,29 @@ docker compose exec backend python manage.py gdelt_synthetic_backfill --clear   
 Synthetic events use a reserved id range (`>= 9_000_000_000`), so `--clear`
 removes only synthetic rows and never touches real ingested data.
 
+## Production deployment
+
+`docker-compose.prod.yml` runs the stack behind nginx with gunicorn and a
+production Next.js build:
+
+```bash
+cp .env.prod.example .env.prod        # set SECRET_KEY, POSTGRES_PASSWORD, hosts
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+```
+
+- nginx publishes port **8090** (host 80 is taken locally by OrbStack) and routes
+  `/api` + `/admin` to gunicorn, `/static` to the collected static volume, and
+  everything else to the Next.js server.
+- The backend container runs `migrate` + `collectstatic` before booting gunicorn.
+- `NEXT_PUBLIC_API_URL` is baked into the client bundle at build time (browser
+  URL); server components use `INTERNAL_API_URL=http://backend:8000`.
+
+> `--env-file .env.prod` is required: Compose reads it for `${VAR}` substitution
+> (e.g. `POSTGRES_PASSWORD`), which `env_file:` alone does not provide.
+
+Over plain HTTP the admin login POST will fail because production cookies are
+`Secure` — put it behind TLS (the PRD targets a GCP VM + nginx with HTTPS).
+
 ## Running tests
 
 ```bash

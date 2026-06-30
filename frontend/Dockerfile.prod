@@ -1,0 +1,20 @@
+# Production frontend image: install, build, then serve with `next start`.
+FROM node:20-slim
+
+WORKDIR /app
+
+COPY package.json ./
+RUN npm install
+
+COPY . .
+
+# NEXT_PUBLIC_* vars are inlined into the client bundle at build time, so the
+# public API URL must be supplied as a build arg (not just runtime env).
+ARG NEXT_PUBLIC_API_URL=http://localhost:8090
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
+RUN npm run build
+
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]
