@@ -8,5 +8,6 @@ urlpatterns = [
     path("api/pulse/", include("apps.api.pulse_urls")),
     path("api/topic/", include("apps.api.topic_urls")),
     path("api/compare/", include("apps.api.compare_urls")),
+    path("api/meta/", include("apps.api.meta_urls")),
     path("admin/", admin.site.urls),
 ]

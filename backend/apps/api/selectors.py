@@ -12,11 +12,12 @@ from urllib.parse import urlparse
 from django.db.models import Avg, Count, Q, Sum
 
 from apps.events.models import ArticleMention, RawGDELTEvent
-from apps.snapshots.models import TopicSnapshot
+from apps.snapshots.models import SurgeEvent, TopicSnapshot
 
 # Minimum rows before a metric is surfaced as a fact.
 MIN_AGGREGATE_ROWS = 10
 INDONESIA = "ID"
+INDONESIA_TOPIC = "indonesia"
 
 
 def _round_tone(value):
@@ -386,4 +387,83 @@ def topic_movers(window: int = 7) -> dict:
         "window_days": window,
         "accelerating": accelerating[:8],
         "cooling": cooling[:8],
+    }
+
+
+# ---- Data freshness ---------------------------------------------------------
+
+def _iso(dt):
+    return dt.isoformat() if dt else None
+
+
+def data_freshness() -> dict:
+    """Last-ingested timestamps per source, plus an overall ``as_of``."""
+    from django.db.models import Max
+
+    events = RawGDELTEvent.objects.aggregate(m=Max("ingested_at"))["m"]
+    mentions = ArticleMention.objects.aggregate(m=Max("ingested_at"))["m"]
+    snapshots = TopicSnapshot.objects.aggregate(m=Max("updated_at"))["m"]
+    as_of = max([t for t in (events, mentions, snapshots) if t], default=None)
+    return {
+        "as_of": _iso(as_of),
+        "sources": {
+            "events": _iso(events),
+            "mentions": _iso(mentions),
+            "snapshots": _iso(snapshots),
+        },
+    }
+
+
+# ---- Weekly digest ----------------------------------------------------------
+
+def weekly_digest() -> dict:
+    """Structured 'state of Indonesia's coverage this week' facts.
+
+    Returns numbers + entities only; the frontend composes localized prose so
+    the digest reads naturally in either language.
+    """
+    momentum = topic_momentum(INDONESIA_TOPIC, 7)
+    movers = topic_movers(7)
+
+    # Topic tone extremes among watched topics (7-day rolling).
+    from apps.ingestion.parsers import WATCHED_TOPICS
+
+    toned = []
+    for topic in WATCHED_TOPICS:
+        tone = rolling_tone(topic, 7)
+        vol = rolling_volume(topic, 7)
+        if tone is not None and vol >= MIN_AGGREGATE_ROWS:
+            toned.append({"topic": topic, "avg_tone": tone, "volume": vol})
+    most_positive = max(toned, key=lambda x: x["avg_tone"], default=None)
+    most_negative = min(toned, key=lambda x: x["avg_tone"], default=None)
+
+    languages = language_sentiment(None, 7)
+    outlets = outlet_sentiment(None, 7, limit=20)
+    active_surges = SurgeEvent.objects.filter(is_active=True).count()
+
+    def _extreme(rows, key, reverse):
+        rows = [r for r in rows if r.get(key) is not None]
+        return (
+            sorted(rows, key=lambda r: r[key], reverse=reverse)[0] if rows else None
+        )
+
+    return {
+        "period_days": 7,
+        "headline": {
+            "tone_7d": rolling_tone(INDONESIA_TOPIC, 7),
+            "tone_30d": rolling_tone(INDONESIA_TOPIC, 30),
+            "articles_7d": rolling_volume(INDONESIA_TOPIC, 7),
+            "volume_change_pct": momentum["change_pct"] if momentum else None,
+            "volume_trend": momentum["trend"] if momentum else None,
+            "active_surges": active_surges,
+        },
+        "accelerating": movers["accelerating"][:3],
+        "cooling": movers["cooling"][:3],
+        "most_positive_topic": most_positive,
+        "most_negative_topic": most_negative,
+        "most_positive_language": _extreme(languages, "avg_tone", True),
+        "most_negative_language": _extreme(languages, "avg_tone", False),
+        "most_positive_outlet": _extreme(outlets, "avg_tone", True),
+        "most_negative_outlet": _extreme(outlets, "avg_tone", False),
+        "as_of": data_freshness()["as_of"],
     }
