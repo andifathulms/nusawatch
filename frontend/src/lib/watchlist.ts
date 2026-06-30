@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+// Re-exported for callers that already import it from here; canonical source is
+// lib/utils so server components can use it without crossing the client boundary.
+export { topicSlug } from "./utils";
+
 /** Client-only watchlist persisted in localStorage (no auth, no DB).
  *  Stores a de-duplicated, lowercased list of topic strings. */
 const KEY = "nusawatch:watchlist";
@@ -21,10 +25,6 @@ function write(items: string[]) {
   window.localStorage.setItem(KEY, JSON.stringify(items));
   // Notify other hook instances in the same tab.
   window.dispatchEvent(new Event(EVENT));
-}
-
-export function topicSlug(topic: string): string {
-  return encodeURIComponent(topic.toLowerCase().trim().replace(/\s+/g, "-"));
 }
 
 export function useWatchlist() {

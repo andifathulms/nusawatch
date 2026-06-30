@@ -43,3 +43,8 @@ export function countryFlag(code: string): string {
 
 /** All times displayed in WIB (UTC+7) per data-quality rules. */
 export const TIMEZONE_LABEL = "WIB (UTC+7)";
+
+/** Topic string → URL slug for /topic/<slug>. Server- and client-safe. */
+export function topicSlug(topic: string): string {
+  return encodeURIComponent(topic.toLowerCase().trim().replace(/\s+/g, "-"));
+}

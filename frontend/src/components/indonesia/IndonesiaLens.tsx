@@ -4,6 +4,7 @@ import {
   getIndonesiaSources,
   getIndonesiaSummary,
   getLanguageSentiment,
+  getMovers,
   getOutlets,
   getToneDistribution,
 } from "@/lib/api";
@@ -17,6 +18,7 @@ import { SourceCountryMap } from "./SourceCountryMap";
 import { TopicDonut } from "./TopicDonut";
 import { LanguageBreakdown } from "./LanguageBreakdown";
 import { IntelligencePanels } from "./IntelligencePanels";
+import { MoversPanel } from "./MoversPanel";
 import { WatchlistStrip } from "@/components/ui/WatchlistStrip";
 
 const INTEL_RANGE = 90;
@@ -30,16 +32,25 @@ const EMPTY_DISTRIBUTION = {
 
 /** Homepage hero section — the flagship Indonesia Global Lens. Server component. */
 export async function IndonesiaLens() {
-  const [summary, history, sources, languages, langTone, outlets, distribution] =
-    await Promise.all([
-      getIndonesiaSummary().catch(() => null),
-      getIndonesiaSentimentHistory(90).catch(() => ({ results: [] })),
-      getIndonesiaSources(7).catch(() => ({ results: [] })),
-      getIndonesiaLanguages(7).catch(() => ({ results: [] })),
-      getLanguageSentiment(INTEL_RANGE).catch(() => ({ results: [] })),
-      getOutlets(INTEL_RANGE, 12).catch(() => ({ results: [] })),
-      getToneDistribution(INTEL_RANGE).catch(() => EMPTY_DISTRIBUTION),
-    ]);
+  const [
+    summary,
+    history,
+    sources,
+    languages,
+    langTone,
+    outlets,
+    distribution,
+    movers,
+  ] = await Promise.all([
+    getIndonesiaSummary().catch(() => null),
+    getIndonesiaSentimentHistory(90).catch(() => ({ results: [] })),
+    getIndonesiaSources(7).catch(() => ({ results: [] })),
+    getIndonesiaLanguages(7).catch(() => ({ results: [] })),
+    getLanguageSentiment(INTEL_RANGE).catch(() => ({ results: [] })),
+    getOutlets(INTEL_RANGE, 12).catch(() => ({ results: [] })),
+    getToneDistribution(INTEL_RANGE).catch(() => EMPTY_DISTRIBUTION),
+    getMovers(7).catch(() => ({ accelerating: [], cooling: [], window_days: 7 })),
+  ]);
 
   if (!summary) {
     return (
@@ -121,6 +132,11 @@ export async function IndonesiaLens() {
           />
         </div>
       </div>
+
+      <MoversPanel
+        accelerating={movers.accelerating}
+        cooling={movers.cooling}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <SourceCountryMap sources={sources.results} />

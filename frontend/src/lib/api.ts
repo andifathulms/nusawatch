@@ -113,6 +113,24 @@ export const getToneDistribution = (days = 90, topic?: string) =>
     }`,
   );
 
+// Momentum / velocity (#11).
+export type Momentum = {
+  topic: string;
+  window_days: number;
+  current_volume: number;
+  previous_volume: number;
+  change_pct: number | null;
+  velocity_per_day: number;
+  trend: "accelerating" | "steady" | "cooling";
+  avg_tone?: number | null;
+};
+export const getMovers = (window = 7) =>
+  apiGet<{
+    window_days: number;
+    accelerating: Momentum[];
+    cooling: Momentum[];
+  }>(`/api/indonesia/movers/?window=${window}`);
+
 // ---- IKN Watch --------------------------------------------------------------
 
 export type IKNSummary = {
@@ -156,8 +174,8 @@ export type HeatPoint = { country: string; volume: number; avg_tone: number | nu
 export const getPulseHeatmap = () =>
   apiGet<{ results: HeatPoint[] }>("/api/pulse/heatmap/", 0);
 
-// Surge explainers (#10) — driver articles behind a single surge.
-export type SurgeArticle = {
+// Driver articles — the "why" behind a surge (#10) or a topic's coverage.
+export type DriverArticle = {
   url: string;
   domain: string;
   country: string;
@@ -165,8 +183,10 @@ export type SurgeArticle = {
   tone: number | null;
   date: string;
 };
+/** @deprecated use DriverArticle */
+export type SurgeArticle = DriverArticle;
 export const getSurgeArticles = (id: number, limit = 4) =>
-  apiGet<{ surge_id: number; topic_query: string; results: SurgeArticle[] }>(
+  apiGet<{ surge_id: number; topic_query: string; results: DriverArticle[] }>(
     `/api/pulse/surges/${id}/articles/?limit=${limit}`,
     0,
   );
@@ -198,6 +218,9 @@ export type TopicReport = {
   top_domains: { domain: string; count: number }[];
   articles: TopicArticle[];
   local_history: TimePoint[];
+  momentum: Momentum | null;
+  surge: { surge_ratio: number; primary_country: string } | null;
+  drivers: DriverArticle[];
   disclaimer: string;
 };
 
