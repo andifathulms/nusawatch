@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** Pulsing dot + "LIVE" / "15m ago". Matches the GDELT 15-minute cadence. */
+/** Pulsing ring + "LIVE" / "15m ago". Matches the GDELT 15-minute cadence. */
 export function LiveBadge({ updatedAt }: { updatedAt?: string | Date }) {
   const [label, setLabel] = useState("LIVE");
 
@@ -18,10 +18,21 @@ export function LiveBadge({ updatedAt }: { updatedAt?: string | Date }) {
     return () => clearInterval(id);
   }, [updatedAt]);
 
+  const live = label === "LIVE";
+
   return (
-    <span className="flex items-center gap-2 text-xs font-medium text-text-secondary">
-      <span className="h-2 w-2 animate-pulse-dot rounded-full bg-pulse-green" />
-      {label}
+    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-raised/60 px-2.5 py-1 text-xs font-medium text-text-secondary">
+      <span className="relative flex h-2 w-2">
+        {live && (
+          <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-pulse-green" />
+        )}
+        <span
+          className={`relative inline-flex h-2 w-2 rounded-full ${
+            live ? "bg-pulse-green" : "bg-text-muted"
+          }`}
+        />
+      </span>
+      <span className={live ? "text-pulse-green" : ""}>{label}</span>
     </span>
   );
 }
