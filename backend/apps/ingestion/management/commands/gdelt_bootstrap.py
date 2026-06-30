@@ -1,4 +1,4 @@
-"""Bootstrap the Sorot database with historical GDELT data via BigQuery.
+"""Bootstrap the NusaWatch database with historical GDELT data via BigQuery.
 
 Usage:
     python manage.py gdelt_bootstrap
@@ -37,7 +37,7 @@ BOOTSTRAP_QUERIES = {
 
 
 class Command(BaseCommand):
-    help = "Bootstrap Sorot database with historical GDELT data via BigQuery"
+    help = "Bootstrap NusaWatch database with historical GDELT data via BigQuery"
 
     def add_arguments(self, parser):
         parser.add_argument(

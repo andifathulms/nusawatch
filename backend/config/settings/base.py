@@ -1,5 +1,5 @@
 """
-Base Django settings for Sorot.
+Base Django settings for NusaWatch.
 
 Split settings: base.py holds everything shared. local.py and production.py
 override per-environment. Select via DJANGO_SETTINGS_MODULE.

@@ -1,10 +1,10 @@
-# Sorot
+# NusaWatch
 
-> **Sorot** (Indonesian: *spotlight*) — a global media intelligence platform that tracks
+> **NusaWatch** (Indonesian: *spotlight*) — a global media intelligence platform that tracks
 > how the world's news media covers countries, topics, and events in real time.
 > Powered by [GDELT](https://www.gdeltproject.org/).
 
-Sorot is **not** a news aggregator. It analyzes *patterns* in news coverage:
+NusaWatch is **not** a news aggregator. It analyzes *patterns* in news coverage:
 volume, sentiment, geography, language, and topic framing. The initial focus is
 Indonesia and IKN/Nusantara, but the architecture supports any country or topic.
 
@@ -29,7 +29,7 @@ Indonesia and IKN/Nusantara, but the architecture supports any country or topic.
 ## Repository Layout
 
 ```
-sorot/
+nusawatch/
 ├── backend/        # Django + DRF + Celery
 │   ├── config/     # settings, celery, urls
 │   └── apps/       # ingestion, events, snapshots, analytics, api

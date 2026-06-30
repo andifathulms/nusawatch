@@ -1,6 +1,6 @@
-# PRD — Sorot
+# PRD — NusaWatch
 
-> **Sorot** (Indonesian: spotlight) — a global media intelligence platform that tracks
+> **NusaWatch** (Indonesian: spotlight) — a global media intelligence platform that tracks
 > how the world's news covers countries, topics, and events in real time.
 > Powered by GDELT. Built for anyone who wants signal before it becomes noise.
 
@@ -8,12 +8,12 @@
 
 ## Vision
 
-Most people consume news passively. Sorot flips this — it lets you *observe the observers*.
+Most people consume news passively. NusaWatch flips this — it lets you *observe the observers*.
 Instead of reading the news, you watch how the news itself behaves: where it surges,
 what tone it takes, which languages carry it, and what it says about the places and
 topics you care about.
 
-The initial focus is Indonesia and IKN/Nusantara, giving Sorot a unique local identity
+The initial focus is Indonesia and IKN/Nusantara, giving NusaWatch a unique local identity
 no Western platform has. But the architecture supports any country or topic globally.
 
 ---
@@ -347,13 +347,13 @@ GET /api/compare/?a={country}&b={country} → side-by-side country metrics
 /topic/[slug]              → Topic detail page (pre-cached popular topics)
 /compare                   → Country compare selector
 /compare/[a]-vs-[b]        → Side-by-side comparison
-/about                     → What is Sorot, what is GDELT, methodology note
+/about                     → What is NusaWatch, what is GDELT, methodology note
 ```
 
 ### Homepage Layout
 ```
 ┌─────────────────────────────────────────────┐
-│  SOROT         [Search topic...]   [Pulse ●] │
+│  NUSAWATCH         [Search topic...]   [Pulse ●] │
 ├─────────────────────────────────────────────┤
 │                                             │
 │   INDONESIA IN THE WORLD'S EYES             │
@@ -458,7 +458,7 @@ coverage intensity using a blue → white → red diverging scale (volume, not s
 
 ## Data Quality & Disclaimer
 
-GDELT field accuracy is approximately 55%. Sorot is a **trend intelligence tool**,
+GDELT field accuracy is approximately 55%. NusaWatch is a **trend intelligence tool**,
 not a fact database. All displayed metrics are aggregates across thousands of
 data points — individual values should not be cited as ground truth.
 

@@ -1,4 +1,4 @@
-"""DRF serializers for Sorot API.
+"""DRF serializers for NusaWatch API.
 
 Tone scores are always serialized as floats; the frontend handles color coding.
 """

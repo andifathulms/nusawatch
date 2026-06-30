@@ -1,8 +1,8 @@
-# CLAUDE.md — Sorot
+# CLAUDE.md — NusaWatch
 
 ## What You Are Building
 
-Sorot is a global media intelligence platform powered by GDELT data. It tracks how
+NusaWatch is a global media intelligence platform powered by GDELT data. It tracks how
 the world's news media covers countries (primarily Indonesia), topics, and events
 in real time. It is NOT a news aggregator — it analyzes *patterns* in news coverage:
 volume, sentiment, geography, language, and topic framing.
@@ -15,7 +15,7 @@ and the exact build order. Follow it precisely.
 ## Repository Structure
 
 ```
-sorot/
+nusawatch/
 ├── backend/
 │   ├── config/
 │   │   ├── settings/
@@ -60,7 +60,7 @@ sorot/
 ├── docker-compose.yml
 ├── docker-compose.prod.yml
 └── nginx/
-    └── sorot.conf
+    └── nusawatch.conf
 ```
 
 ---
@@ -293,7 +293,7 @@ urlpatterns = [
 - Server components for data fetching by default; `use client` only for interactive/chart components
 - All API calls via `src/lib/api.ts` — never fetch inline in components
 - CSS custom properties in `src/styles/tokens.css` — never hardcode hex in components
-- Tailwind config extended with Sorot palette tokens
+- Tailwind config extended with NusaWatch palette tokens
 
 ### Tone Score Component (universal UI element)
 ```tsx
@@ -403,7 +403,7 @@ BOOTSTRAP_QUERIES = {
 }
 
 class Command(BaseCommand):
-    help = 'Bootstrap Sorot database with historical GDELT data via BigQuery'
+    help = 'Bootstrap NusaWatch database with historical GDELT data via BigQuery'
 
     def handle(self, *args, **options):
         client = bigquery.Client()

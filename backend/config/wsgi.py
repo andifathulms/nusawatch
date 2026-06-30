@@ -1,4 +1,4 @@
-"""WSGI config for Sorot."""
+"""WSGI config for NusaWatch."""
 import os
 
 from django.core.wsgi import get_wsgi_application

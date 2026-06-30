@@ -1,4 +1,4 @@
-"""Celery application for Sorot.
+"""Celery application for NusaWatch.
 
 Beat schedule per PRD:
   - every 15 min: GDELT CSV ingestion (+ snapshot rebuild + surge detection)
@@ -12,7 +12,7 @@ from celery.schedules import crontab
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
 
-app = Celery("sorot")
+app = Celery("nusawatch")
 app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 

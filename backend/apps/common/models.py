@@ -1,4 +1,4 @@
-"""Shared abstract base model. All Sorot models inherit from this."""
+"""Shared abstract base model. All NusaWatch models inherit from this."""
 from django.db import models
 
 

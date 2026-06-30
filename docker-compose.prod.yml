@@ -78,7 +78,7 @@ services:
   nginx:
     image: nginx:1.27-alpine
     volumes:
-      - ./nginx/sorot.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/nusawatch.conf:/etc/nginx/conf.d/default.conf:ro
       - staticfiles:/app/staticfiles:ro
     ports:
       # Host 8090 → nginx 80 (host 80 is taken by OrbStack locally).

@@ -1,4 +1,4 @@
-"""Root URL configuration for Sorot."""
+"""Root URL configuration for NusaWatch."""
 from django.contrib import admin
 from django.urls import include, path
 
