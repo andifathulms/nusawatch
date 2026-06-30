@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { DM_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/ui/SiteHeader";
+import { SurgeTicker } from "@/components/pulse/SurgeTicker";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 import { Disclaimer } from "@/components/ui/Disclaimer";
 
 const inter = Inter({
@@ -21,11 +24,11 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   ),
   title: {
-    default: "Sorot — Global Media Intelligence",
+    default: "NusaWatch — Global Media Intelligence",
     template: "%s",
   },
   description:
-    "Sorot tracks how the world's news media covers Indonesia, topics, and events in real time. Powered by GDELT.",
+    "NusaWatch tracks how the world's news media covers Indonesia, topics, and events in real time. Powered by GDELT.",
 };
 
 export default function RootLayout({
@@ -35,10 +38,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${dmMono.variable}`}>
-      <body className="min-h-screen bg-void text-text-primary">
+      <body className="min-h-screen bg-void bg-aurora bg-fixed text-text-primary">
         <SiteHeader />
-        <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+        <Suspense fallback={null}>
+          <SurgeTicker />
+        </Suspense>
+        <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
         <Disclaimer />
+        <CommandPalette />
       </body>
     </html>
   );
