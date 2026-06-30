@@ -210,6 +210,38 @@ def outlet_sentiment(
     return out
 
 
+def tone_distribution(topics: list[str] | None = None, days: int = 90) -> dict:
+    """Histogram of article tone — reveals polarized vs. consensus coverage.
+
+    An average near zero can hide a 50/50 split; the distribution shows it.
+    Buckets are width-2 bins across the -10..+10 tone scale.
+    """
+    tones = list(
+        _mention_qs(topics, days)
+        .exclude(tone=None)
+        .values_list("tone", flat=True)
+    )
+    edges = list(range(-10, 11, 2))  # -10, -8, … 10 → 10 buckets
+    buckets = []
+    for i in range(len(edges) - 1):
+        lo, hi = edges[i], edges[i + 1]
+        last = i == len(edges) - 2
+        count = sum(
+            1 for t in tones if lo <= t <= hi if (last or t < hi)
+        )
+        buckets.append({"bin_start": lo, "bin_end": hi, "count": count})
+    total = len(tones)
+    positive = sum(1 for t in tones if t > 1)
+    negative = sum(1 for t in tones if t < -1)
+    return {
+        "buckets": buckets,
+        "total": total,
+        "mean": _round_tone(sum(tones) / total) if total else None,
+        "share_positive": round(positive / total, 2) if total else None,
+        "share_negative": round(negative / total, 2) if total else None,
+    }
+
+
 def surge_driver_articles(surge, limit: int = 4) -> list[dict]:
     """The articles most likely driving a surge — the 'why' behind a spike.
 

@@ -93,3 +93,13 @@ class IndonesiaOutletsView(APIView):
                 )
             }
         )
+
+
+class IndonesiaToneDistributionView(APIView):
+    """Histogram of tone — polarized vs. consensus coverage (#9)."""
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 90))
+        return Response(
+            selectors.tone_distribution(_topics_param(request), days)
+        )

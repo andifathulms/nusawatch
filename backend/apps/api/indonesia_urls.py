@@ -7,6 +7,7 @@ from .indonesia_views import (
     IndonesiaSentimentHistoryView,
     IndonesiaSourcesView,
     IndonesiaSummaryView,
+    IndonesiaToneDistributionView,
     IndonesiaTopicsView,
 )
 
@@ -26,4 +27,9 @@ urlpatterns = [
         name="indonesia-language-sentiment",
     ),
     path("outlets/", IndonesiaOutletsView.as_view(), name="indonesia-outlets"),
+    path(
+        "tone/distribution/",
+        IndonesiaToneDistributionView.as_view(),
+        name="indonesia-tone-distribution",
+    ),
 ]
