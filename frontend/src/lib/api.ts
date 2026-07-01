@@ -300,3 +300,26 @@ export const getCompare = (a: string, b: string, days = 30) =>
   apiGet<{ a: CountrySummary; b: CountrySummary; days: number; disclaimer: string }>(
     `/api/compare/?a=${a}&b=${b}&days=${days}`,
   );
+
+// Topic-vs-topic compare (#12).
+export type TopicCompareSummary = {
+  topic: string;
+  article_count: number;
+  avg_tone: number | null;
+  momentum: Momentum | null;
+  history: TimePoint[];
+  source_countries: SourceCountry[];
+  languages: { language: string; count: number }[];
+  reliable: boolean;
+};
+export const getTopicCompare = (a: string, b: string, days = 30) =>
+  apiGet<{
+    a: TopicCompareSummary;
+    b: TopicCompareSummary;
+    days: number;
+    disclaimer: string;
+  }>(
+    `/api/compare/topics/?a=${encodeURIComponent(a)}&b=${encodeURIComponent(
+      b,
+    )}&days=${days}`,
+  );

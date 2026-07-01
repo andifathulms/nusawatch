@@ -80,9 +80,11 @@ const en: Dict = {
     "Search any keyword to see its global coverage map, sentiment arc, languages, and top sources — how a story actually travels across the world's media.",
   "page.topic.popular": "Popular topics",
   "page.compare.eyebrow": "Side by side",
-  "page.compare.title": "Country Compare",
+  "page.compare.title": "Compare",
   "page.compare.desc":
-    "See how the world's media perceives two countries side by side — tone, volume and reliability over your chosen window.",
+    "See how the world's media perceives two countries — or two topics — side by side, over your chosen window.",
+  "compare.countries": "Countries",
+  "compare.topics": "Topics",
 
   "page.digest.eyebrow": "Auto-generated · weekly",
   "page.digest.title": "Weekly Digest",
@@ -172,9 +174,11 @@ const id: Dict = {
     "Cari kata kunci apa pun untuk melihat peta liputan globalnya, lengkung sentimen, bahasa, dan sumber utama — bagaimana sebuah cerita benar-benar menyebar di media dunia.",
   "page.topic.popular": "Topik populer",
   "page.compare.eyebrow": "Berdampingan",
-  "page.compare.title": "Bandingkan Negara",
+  "page.compare.title": "Bandingkan",
   "page.compare.desc":
-    "Lihat bagaimana media dunia memersepsikan dua negara berdampingan — nada, volume, dan keandalan pada rentang waktu pilihan Anda.",
+    "Lihat bagaimana media dunia memersepsikan dua negara — atau dua topik — berdampingan, pada rentang waktu pilihan Anda.",
+  "compare.countries": "Negara",
+  "compare.topics": "Topik",
 
   "page.digest.eyebrow": "Dibuat otomatis · mingguan",
   "page.digest.title": "Ringkasan Mingguan",

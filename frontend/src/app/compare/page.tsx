@@ -1,10 +1,10 @@
-import { CountryCompare } from "@/components/compare/CountryCompare";
+import { CompareModes } from "@/components/compare/CompareModes";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getT } from "@/lib/i18n-server";
 
 export const metadata = {
-  title: "Country Compare — NusaWatch",
-  description: "Compare media perception of two countries side by side.",
+  title: "Compare — NusaWatch",
+  description: "Compare media perception of two countries or two topics side by side.",
 };
 
 export default function ComparePage() {
@@ -16,7 +16,7 @@ export default function ComparePage() {
         title={t("page.compare.title")}
         description={t("page.compare.desc")}
       />
-      <CountryCompare />
+      <CompareModes />
     </div>
   );
 }
