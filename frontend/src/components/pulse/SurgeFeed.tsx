@@ -43,6 +43,7 @@ function SurgeRow({ surge, rank }: { surge: Surge; rank: number }) {
         type="button"
         onClick={toggle}
         aria-expanded={open}
+        aria-controls={`surge-drivers-${surge.id}`}
         className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-surface-overlay/60"
       >
         <span className="flex min-w-0 items-center gap-2">
@@ -72,7 +73,10 @@ function SurgeRow({ surge, rank }: { surge: Surge; rank: number }) {
       </button>
 
       {open && (
-        <div className="border-t border-border px-3 py-2">
+        <div
+          id={`surge-drivers-${surge.id}`}
+          className="border-t border-border px-3 py-2"
+        >
           <div className="eyebrow mb-2 text-text-muted">
             {t("panel.surge.driving")}
           </div>

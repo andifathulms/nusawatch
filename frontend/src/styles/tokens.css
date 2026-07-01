@@ -25,7 +25,8 @@
   /* Text */
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
-  --text-muted: #5e5e68;
+  /* Lightened from #5e5e68 for WCAG AA contrast on the void background. */
+  --text-muted: #82828c;
 
   /* Sentiment gradient track (red → amber → green) */
   --sentiment-track: linear-gradient(

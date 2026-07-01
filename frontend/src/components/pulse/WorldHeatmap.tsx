@@ -10,14 +10,22 @@ export function WorldHeatmap({ points }: { points: HeatPoint[] }) {
         Where news is being generated, colored by sentiment · last 24h
       </p>
       {points.length ? (
-        <WorldVolumeMap
-          points={points.map((p) => ({
-            country: p.country,
-            volume: p.volume,
-            avg_tone: p.avg_tone,
-          }))}
-          colorByTone
-        />
+        <div
+          role="img"
+          aria-label={`World heatmap of news volume coloured by sentiment. Top: ${points
+            .slice(0, 5)
+            .map((p) => `${p.country} ${p.volume}`)
+            .join(", ")}.`}
+        >
+          <WorldVolumeMap
+            points={points.map((p) => ({
+              country: p.country,
+              volume: p.volume,
+              avg_tone: p.avg_tone,
+            }))}
+            colorByTone
+          />
+        </div>
       ) : (
         <div className="flex h-[360px] items-center justify-center text-sm text-text-muted">
           No heatmap data yet.

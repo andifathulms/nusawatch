@@ -13,7 +13,15 @@ export function SourceCountryMap({ sources }: { sources: SourceCountry[] }) {
         {t("section.sources.subtitle")}
       </p>
       {points.length ? (
-        <WorldVolumeMap points={points} />
+        <div
+          role="img"
+          aria-label={`World map of source countries by article volume. Top: ${points
+            .slice(0, 5)
+            .map((p) => `${p.country} ${p.volume}`)
+            .join(", ")}.`}
+        >
+          <WorldVolumeMap points={points} />
+        </div>
       ) : (
         <div className="flex h-[360px] items-center justify-center text-sm text-text-muted">
           No source data yet.
