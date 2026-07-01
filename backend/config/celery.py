@@ -37,6 +37,10 @@ app.conf.beat_schedule = {
         "task": "apps.ingestion.tasks.bigquery.bigquery_historical_pull",
         "schedule": crontab(day_of_week=0, hour=2, minute=0),  # Sun 02:00 WIB
     },
+    "weekly-digest": {
+        "task": "apps.api.tasks.send_weekly_digest",
+        "schedule": crontab(day_of_week=1, hour=6, minute=0),  # Mon 06:00 WIB
+    },
 }
 
 
