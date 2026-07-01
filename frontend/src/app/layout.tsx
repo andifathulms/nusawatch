@@ -31,6 +31,19 @@ export const metadata: Metadata = {
   },
   description:
     "NusaWatch tracks how the world's news media covers Indonesia, topics, and events in real time. Powered by GDELT.",
+  openGraph: {
+    title: "NusaWatch — Global Media Intelligence",
+    description:
+      "How the world's media sees Indonesia — real-time sentiment, volume, geography and language of global news coverage.",
+    siteName: "NusaWatch",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NusaWatch — Global Media Intelligence",
+    description:
+      "How the world's media sees Indonesia — real-time sentiment, volume and language of global coverage.",
+  },
 };
 
 export default function RootLayout({

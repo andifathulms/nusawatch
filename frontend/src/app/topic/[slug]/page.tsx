@@ -14,9 +14,13 @@ export async function generateMetadata({
   params: { slug: string };
 }) {
   const q = deslug(params.slug);
+  const title = `${q} — NarrativeMap — NusaWatch`;
+  const description = `Global media coverage intelligence for "${q}" — sentiment, volume, geography and languages.`;
   return {
-    title: `${q} — NarrativeMap — NusaWatch`,
-    description: `Global media coverage intelligence for "${q}".`,
+    title,
+    description,
+    openGraph: { title, description, type: "article" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
