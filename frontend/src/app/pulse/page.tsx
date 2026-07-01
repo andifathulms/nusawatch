@@ -21,7 +21,7 @@ export const metadata = {
 export default async function PulsePage() {
   const t = getT();
   const [surges, heatmap, extremes] = await Promise.all([
-    getPulseSurges().catch(() => ({ results: [] })),
+    getPulseSurges().catch(() => ({ results: [], most_recent: null })),
     getPulseHeatmap().catch(() => ({ results: [] })),
     getPulseExtremes().catch(() => ({ most_positive: null, most_negative: null })),
   ]);
@@ -41,7 +41,10 @@ export default async function PulsePage() {
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <PulseBoard initialSurges={surges.results} />
+        <PulseBoard
+          initialSurges={surges.results}
+          initialMostRecent={surges.most_recent}
+        />
         <WorldHeatmap points={heatmap.results} />
       </div>
     </div>

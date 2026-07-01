@@ -8,9 +8,16 @@ import { LiveBadge } from "@/components/ui/LiveBadge";
 
 /** Live surge feed with Indonesia filter + 15-minute auto-refresh
  *  (matching the GDELT update cycle, per the key decision). */
-export function PulseBoard({ initialSurges }: { initialSurges: Surge[] }) {
+export function PulseBoard({
+  initialSurges,
+  initialMostRecent = null,
+}: {
+  initialSurges: Surge[];
+  initialMostRecent?: Surge | null;
+}) {
   const router = useRouter();
   const [surges, setSurges] = useState<Surge[]>(initialSurges);
+  const [mostRecent, setMostRecent] = useState<Surge | null>(initialMostRecent);
   const [onlyId, setOnlyId] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string>(() =>
     new Date().toISOString(),
@@ -20,6 +27,7 @@ export function PulseBoard({ initialSurges }: { initialSurges: Surge[] }) {
     try {
       const data = await getPulseSurges(indonesia);
       setSurges(data.results);
+      setMostRecent(data.most_recent);
       setUpdatedAt(new Date().toISOString());
     } catch {
       /* keep last good data */
@@ -62,7 +70,7 @@ export function PulseBoard({ initialSurges }: { initialSurges: Surge[] }) {
           <LiveBadge updatedAt={updatedAt} />
         </div>
       </div>
-      <SurgeFeed surges={surges} />
+      <SurgeFeed surges={surges} mostRecent={mostRecent} />
     </div>
   );
 }

@@ -63,6 +63,9 @@ const en: Dict = {
     "How polarized is the coverage? · tone spread · last {days} days",
   "panel.surge.title": "Pulse · surging now",
   "panel.surge.driving": "Driving this surge",
+  "surge.quiet":
+    "Quiet right now — no topic is running 2x above its 7-day baseline.",
+  "surge.last": "Last surge",
   "panel.watchlist.title": "Your watchlist",
   "panel.watchlist.subtitle": "saved on this device",
 
@@ -162,6 +165,9 @@ const id: Dict = {
     "Seberapa terpolarisasi pemberitaannya? · sebaran nada · {days} hari terakhir",
   "panel.surge.title": "Denyut · sedang melonjak",
   "panel.surge.driving": "Pemicu lonjakan ini",
+  "surge.quiet":
+    "Sedang tenang — belum ada topik yang melonjak 2x di atas rata-rata 7 harinya.",
+  "surge.last": "Lonjakan terakhir",
   "panel.watchlist.title": "Daftar pantauan Anda",
   "panel.watchlist.subtitle": "tersimpan di perangkat ini",
 

@@ -6,7 +6,10 @@ import { CountryFlag } from "@/components/ui/CountryFlag";
 /** Global marquee of currently-surging topics. Renders nothing if quiet or the
  *  backend is unreachable, so it never blocks a page. Server component. */
 export async function SurgeTicker() {
-  const surges = await getPulseSurges().catch(() => ({ results: [] }));
+  const surges = await getPulseSurges().catch(() => ({
+    results: [],
+    most_recent: null,
+  }));
   const items = surges.results.slice(0, 12);
   if (!items.length) return null;
 

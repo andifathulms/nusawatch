@@ -212,7 +212,7 @@ export const getIKNArticles = (limit = 10) =>
 // ---- PulseBoard -------------------------------------------------------------
 
 export const getPulseSurges = (onlyIndonesia = false) =>
-  apiGet<{ results: Surge[] }>(
+  apiGet<{ results: Surge[]; most_recent: Surge | null }>(
     `/api/pulse/surges/${onlyIndonesia ? "?indonesia=1" : ""}`,
     0, // never cache the live feed
   );

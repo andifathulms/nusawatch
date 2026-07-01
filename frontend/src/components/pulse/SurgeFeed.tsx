@@ -11,6 +11,7 @@ import { SurgeBadge } from "@/components/ui/SurgeBadge";
 import { ToneScore } from "@/components/ui/ToneScore";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import { DriverArticleList } from "@/components/ui/DriverArticleList";
+import { FreshnessStamp } from "@/components/ui/FreshnessStamp";
 import { useT } from "@/lib/i18n-client";
 
 /** A single surge row with an expandable "why" — the articles driving it (#10). */
@@ -97,15 +98,30 @@ function SurgeRow({ surge, rank }: { surge: Surge; rank: number }) {
 export function SurgeFeed({
   surges,
   compact = false,
+  mostRecent = null,
 }: {
   surges: Surge[];
   compact?: boolean;
+  mostRecent?: Surge | null;
 }) {
+  const t = useT();
   if (!surges.length) {
     return (
-      <div className="text-sm text-text-muted">
-        No surges detected right now. The detector compares the last 6 hours to a
-        7-day baseline (2x threshold).
+      <div className="rounded-lg border border-border bg-surface-raised px-3 py-4 text-sm text-text-muted">
+        {t("surge.quiet")}
+        {mostRecent && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs">
+            <span className="text-text-muted">{t("surge.last")}:</span>
+            <span className="capitalize text-text-secondary">
+              {mostRecent.topic_query}
+            </span>
+            {mostRecent.primary_country && (
+              <CountryFlag code={mostRecent.primary_country} />
+            )}
+            <SurgeBadge ratio={mostRecent.surge_ratio} />
+            <FreshnessStamp iso={mostRecent.detected_at} />
+          </div>
+        )}
       </div>
     );
   }

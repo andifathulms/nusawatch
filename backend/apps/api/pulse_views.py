@@ -20,7 +20,17 @@ class PulseSurgesView(APIView):
         if only_id:
             qs = qs.filter(primary_country="ID")
         qs = qs.order_by("-surge_ratio", "-detected_at")[:limit]
-        return Response({"results": SurgeEventSerializer(qs, many=True).data})
+        # Most recent surge of all (active or resolved) — powers the empty state.
+        recent_qs = SurgeEvent.objects.all()
+        if only_id:
+            recent_qs = recent_qs.filter(primary_country="ID")
+        recent = recent_qs.order_by("-detected_at").first()
+        return Response(
+            {
+                "results": SurgeEventSerializer(qs, many=True).data,
+                "most_recent": SurgeEventSerializer(recent).data if recent else None,
+            }
+        )
 
 
 class PulseSurgeArticlesView(APIView):

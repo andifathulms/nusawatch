@@ -7,7 +7,10 @@ import { getT } from "@/lib/i18n-server";
 
 export default async function HomePage() {
   const t = getT();
-  const surges = await getPulseSurges().catch(() => ({ results: [] }));
+  const surges = await getPulseSurges().catch(() => ({
+    results: [],
+    most_recent: null,
+  }));
 
   return (
     <div className="space-y-6">
@@ -27,7 +30,11 @@ export default async function HomePage() {
               {t("common.viewAll")} →
             </Link>
           </div>
-          <SurgeFeed surges={surges.results} compact />
+          <SurgeFeed
+            surges={surges.results}
+            mostRecent={surges.most_recent}
+            compact
+          />
         </div>
       </div>
     </div>
