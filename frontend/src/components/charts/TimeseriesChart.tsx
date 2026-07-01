@@ -24,6 +24,8 @@ type Props = {
   height?: number;
   /** Show a draggable range selector; auto-on for long series. */
   zoomable?: boolean;
+  /** Human name of the series, used for the accessible label. */
+  label?: string;
 };
 
 const fmtDate = (d: string) =>
@@ -74,13 +76,62 @@ export function TimeseriesChart({
   color = "var(--signal-blue)",
   height = 260,
   zoomable,
+  label,
 }: Props) {
   const isTone = metric === "avg_tone";
   const showBrush = zoomable ?? data.length > 45;
   const gid = `ts-grad-${metric}`;
 
+  // Accessible summary + data table (the recharts SVG isn't screen-reader-navigable).
+  const unit = isTone ? "average tone" : "articles";
+  const name = label ?? (isTone ? "Sentiment" : "Coverage volume");
+  const values = data
+    .map((d) => d[metric])
+    .filter((v): v is number => v !== null && v !== undefined);
+  const summary = values.length
+    ? `${name} time series, ${data.length} points from ${fmtDate(
+        data[0].date,
+      )} to ${fmtDate(data[data.length - 1].date)}. ${unit} ranges ${
+        isTone ? formatTone(Math.min(...values)) : Math.min(...values).toLocaleString()
+      } to ${
+        isTone ? formatTone(Math.max(...values)) : Math.max(...values).toLocaleString()
+      }.`
+    : `${name} time series — no data.`;
+
   return (
-    <ResponsiveContainer width="100%" height={height}>
+    <figure className="m-0" role="group" aria-label={summary}>
+      <div aria-hidden="true">
+        {renderChart()}
+      </div>
+      <table className="sr-only">
+        <caption>{summary}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">{isTone ? "Average tone" : "Articles"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((d) => (
+            <tr key={d.date}>
+              <td>{fmtDate(d.date)}</td>
+              <td>
+                {d[metric] === null || d[metric] === undefined
+                  ? "—"
+                  : isTone
+                    ? formatTone(d[metric])
+                    : (d[metric] as number).toLocaleString()}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  );
+
+  function renderChart() {
+    return (
+      <ResponsiveContainer width="100%" height={height}>
       <ComposedChart
         data={data}
         margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
@@ -153,5 +204,6 @@ export function TimeseriesChart({
         )}
       </ComposedChart>
     </ResponsiveContainer>
-  );
+    );
+  }
 }

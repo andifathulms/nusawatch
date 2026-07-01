@@ -21,8 +21,12 @@ export function LiveBadge({ updatedAt }: { updatedAt?: string | Date }) {
   const live = label === "LIVE";
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-raised/60 px-2.5 py-1 text-xs font-medium text-text-secondary">
-      <span className="relative flex h-2 w-2">
+    <span
+      className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-raised/60 px-2.5 py-1 text-xs font-medium text-text-secondary"
+      role="status"
+      aria-live="polite"
+    >
+      <span className="relative flex h-2 w-2" aria-hidden="true">
         {live && (
           <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-pulse-green" />
         )}

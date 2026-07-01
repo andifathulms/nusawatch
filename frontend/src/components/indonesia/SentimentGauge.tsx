@@ -67,7 +67,17 @@ export function SentimentGauge({
 
       <div className="mt-2 flex flex-col items-center">
         <div className="relative">
-          <svg width="192" height="192" viewBox="0 0 192 192">
+          <svg
+            width="192"
+            height="192"
+            viewBox="0 0 192 192"
+            role="img"
+            aria-label={
+              hasData
+                ? `7-day tone ${formatTone(target)}, ${toneBandLabel(target)}`
+                : "7-day tone: no data"
+            }
+          >
             {/* track */}
             <path
               d={`M ${p0.x} ${p0.y} A ${R} ${R} 0 1 1 ${p1.x} ${p1.y}`}
@@ -95,7 +105,10 @@ export function SentimentGauge({
             )}
           </svg>
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center"
+            aria-hidden="true"
+          >
             <span
               className={`data-num text-5xl font-medium ${getToneColor(target)}`}
             >

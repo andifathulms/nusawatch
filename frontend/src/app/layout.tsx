@@ -43,11 +43,19 @@ export default function RootLayout({
     <html lang={locale} className={`${inter.variable} ${dmMono.variable}`}>
       <body className="min-h-screen bg-void bg-aurora bg-fixed text-text-primary">
         <LocaleProvider initial={locale}>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:border focus:border-signal-blue focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-text-primary"
+          >
+            Skip to content
+          </a>
           <SiteHeader />
           <Suspense fallback={null}>
             <SurgeTicker />
           </Suspense>
-          <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
+          <main id="main-content" className="mx-auto max-w-7xl px-4 py-8">
+            {children}
+          </main>
           <Disclaimer />
           <CommandPalette />
         </LocaleProvider>

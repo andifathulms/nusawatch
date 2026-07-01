@@ -10,7 +10,12 @@ export function IKNTimeline({ data }: { data: TimePoint[] }) {
         Tone of Nusantara / IKN coverage since 2022
       </p>
       {data.length ? (
-        <TimeseriesChart data={data} metric="avg_tone" color="var(--surge-purple)" />
+        <TimeseriesChart
+          data={data}
+          metric="avg_tone"
+          color="var(--surge-purple)"
+          label="IKN sentiment"
+        />
       ) : (
         <div className="flex h-[260px] items-center justify-center text-sm text-text-muted">
           No IKN timeline data yet.

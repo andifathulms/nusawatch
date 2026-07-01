@@ -44,7 +44,17 @@ export function ToneHistogram({
         />
       ) : (
         <>
-          <div className="mt-4 flex h-32 items-end gap-1.5">
+          <div
+            className="mt-4 flex h-32 items-end gap-1.5"
+            role="img"
+            aria-label={`Tone distribution across ${formatNumber(
+              data.total,
+            )} articles: ${Math.round(
+              (data.share_negative ?? 0) * 100,
+            )}% negative, ${Math.round(
+              (data.share_positive ?? 0) * 100,
+            )}% positive, mean ${data.mean ?? "—"}.`}
+          >
             {data.buckets.map((b) => {
               const mid = (b.bin_start + b.bin_end) / 2;
               const pct = (b.count / max) * 100;

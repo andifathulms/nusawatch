@@ -33,8 +33,13 @@ export function FreshnessStamp({
     <span
       className="inline-flex items-center gap-1.5 text-[11px] text-text-muted"
       title={iso ? new Date(iso).toLocaleString() : undefined}
+      role="status"
+      aria-live="polite"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-pulse-green/70" />
+      <span
+        className="h-1.5 w-1.5 rounded-full bg-pulse-green/70"
+        aria-hidden="true"
+      />
       {label ? `${label} · ${rel}` : `${t("freshness.updated")} ${rel}`}
     </span>
   );

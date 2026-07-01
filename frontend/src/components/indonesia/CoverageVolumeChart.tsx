@@ -10,7 +10,11 @@ export function CoverageVolumeChart({ data }: { data: TimePoint[] }) {
         Daily article count mentioning Indonesia
       </p>
       {data.length ? (
-        <TimeseriesChart data={data} metric="article_count" />
+        <TimeseriesChart
+          data={data}
+          metric="article_count"
+          label="Coverage volume"
+        />
       ) : (
         <EmptyState />
       )}

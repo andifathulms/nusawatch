@@ -58,11 +58,16 @@ export function CommandPalette() {
     };
   }, []);
 
+  // Focus the input on open; restore focus to the trigger on close.
+  const restoreRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (open) {
+      restoreRef.current = document.activeElement as HTMLElement;
       setQuery("");
       setActive(0);
       setTimeout(() => inputRef.current?.focus(), 0);
+    } else {
+      restoreRef.current?.focus?.();
     }
   }, [open]);
 
@@ -104,6 +109,9 @@ export function CommandPalette() {
       setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === "Enter" && results[active]) {
       go(results[active].href);
+    } else if (e.key === "Tab") {
+      // Trap focus: options are reached via arrow keys, so keep it on the input.
+      e.preventDefault();
     }
   };
 
@@ -115,11 +123,14 @@ export function CommandPalette() {
       onClick={() => setOpen(false)}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
         className="w-full max-w-xl overflow-hidden rounded-lg border border-border-strong bg-surface shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-border px-4">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-text-muted">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-text-muted" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4-4" strokeLinecap="round" />
           </svg>
@@ -133,22 +144,41 @@ export function CommandPalette() {
             onKeyDown={onKeyDown}
             placeholder="Jump to a page or search a topic…"
             className="w-full bg-transparent py-3.5 text-sm text-text-primary outline-none placeholder:text-text-muted"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-palette-list"
+            aria-activedescendant={
+              results[active] ? `cmd-opt-${active}` : undefined
+            }
+            aria-label="Search pages and topics"
+            autoComplete="off"
           />
           <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-[10px] text-text-muted sm:block">
             ESC
           </kbd>
         </div>
 
-        <ul className="max-h-[50vh] overflow-y-auto py-2">
+        <ul
+          id="command-palette-list"
+          role="listbox"
+          aria-label="Results"
+          className="max-h-[50vh] overflow-y-auto py-2"
+        >
           {results.length === 0 && (
             <li className="px-4 py-6 text-center text-sm text-text-muted">
               No matches.
             </li>
           )}
           {results.map((item, i) => (
-            <li key={`${item.href}-${i}`}>
+            <li
+              key={`${item.href}-${i}`}
+              id={`cmd-opt-${i}`}
+              role="option"
+              aria-selected={i === active}
+            >
               <button
                 type="button"
+                tabIndex={-1}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => go(item.href)}
                 className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors ${
@@ -157,6 +187,7 @@ export function CommandPalette() {
               >
                 <span className="flex items-center gap-3">
                   <span
+                    aria-hidden="true"
                     className={`text-[10px] uppercase tracking-wider ${
                       item.group === "Topics" ? "text-surge-purple" : "text-signal-blue"
                     }`}
