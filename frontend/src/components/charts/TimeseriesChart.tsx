@@ -1,43 +1,103 @@
 "use client";
 
 import {
+  Area,
+  Brush,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import type { TimePoint } from "@/lib/api";
-import { TIMEZONE_LABEL } from "@/lib/utils";
+import { TIMEZONE_LABEL, formatTone, getToneColor } from "@/lib/utils";
+
+type Metric = "article_count" | "avg_tone";
 
 type Props = {
   data: TimePoint[];
-  metric?: "article_count" | "avg_tone";
+  metric?: Metric;
   color?: string;
   height?: number;
+  /** Show a draggable range selector; auto-on for long series. */
+  zoomable?: boolean;
 };
 
-/** Volume / tone time series. X axis labelled WIB per data-quality rules. */
+const fmtDate = (d: string) =>
+  new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** Tooltip that reads value + tone colour, labelled with the timezone. */
+function ChartTooltip({
+  active,
+  payload,
+  label,
+  metric,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number | null }>;
+  label?: string;
+  metric: Metric;
+}) {
+  if (!active || !payload?.length) return null;
+  const value = payload[0].value;
+  const isTone = metric === "avg_tone";
+  return (
+    <div className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-xs shadow-md">
+      <div className="mb-1 text-text-muted">
+        {label ? fmtDate(label) : ""} · {TIMEZONE_LABEL}
+      </div>
+      <div className="data-num text-sm font-medium">
+        {value === null || value === undefined ? (
+          <span className="text-text-muted">—</span>
+        ) : isTone ? (
+          <span className={getToneColor(value)}>{formatTone(value)}</span>
+        ) : (
+          <span className="text-text-primary">
+            {value.toLocaleString()}{" "}
+            <span className="text-text-muted">articles</span>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Interactive volume / tone time series: gradient area, hover crosshair +
+ *  active dot, a neutral reference line for tone, and drag-to-zoom on long
+ *  ranges. X axis labelled WIB per data-quality rules. */
 export function TimeseriesChart({
   data,
   metric = "article_count",
   color = "var(--signal-blue)",
   height = 260,
+  zoomable,
 }: Props) {
-  const fmtDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const isTone = metric === "avg_tone";
+  const showBrush = zoomable ?? data.length > 45;
+  const gid = `ts-grad-${metric}`;
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+      <ComposedChart
+        data={data}
+        margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
+      >
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.25} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
         <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
         <XAxis
           dataKey="date"
           tickFormatter={fmtDate}
           tick={{ fill: "var(--text-muted)", fontSize: 11 }}
           stroke="var(--border)"
+          minTickGap={24}
           label={{
             value: TIMEZONE_LABEL,
             position: "insideBottomRight",
@@ -49,16 +109,23 @@ export function TimeseriesChart({
         <YAxis
           tick={{ fill: "var(--text-muted)", fontSize: 11 }}
           stroke="var(--border)"
-          domain={metric === "avg_tone" ? [-10, 10] : ["auto", "auto"]}
+          domain={isTone ? [-10, 10] : ["auto", "auto"]}
+          width={40}
         />
+        {isTone && (
+          <ReferenceLine y={0} stroke="var(--border-strong)" strokeDasharray="4 4" />
+        )}
         <Tooltip
-          contentStyle={{
-            background: "var(--surface-raised)",
-            border: "1px solid var(--border)",
-            borderRadius: 8,
-            color: "var(--text-primary)",
-          }}
-          labelFormatter={(d) => `${fmtDate(d as string)} · ${TIMEZONE_LABEL}`}
+          content={<ChartTooltip metric={metric} />}
+          cursor={{ stroke: color, strokeWidth: 1, strokeDasharray: "4 4" }}
+        />
+        <Area
+          type="monotone"
+          dataKey={metric}
+          stroke="none"
+          fill={`url(#${gid})`}
+          connectNulls
+          isAnimationActive={false}
         />
         <Line
           type="monotone"
@@ -66,9 +133,25 @@ export function TimeseriesChart({
           stroke={color}
           strokeWidth={2}
           dot={false}
+          activeDot={{
+            r: 4,
+            stroke: "var(--void)",
+            strokeWidth: 2,
+            fill: color,
+          }}
           connectNulls
         />
-      </LineChart>
+        {showBrush && (
+          <Brush
+            dataKey="date"
+            height={22}
+            travellerWidth={8}
+            tickFormatter={fmtDate}
+            stroke="var(--border-strong)"
+            fill="var(--surface)"
+          />
+        )}
+      </ComposedChart>
     </ResponsiveContainer>
   );
 }
