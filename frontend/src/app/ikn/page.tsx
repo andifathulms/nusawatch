@@ -39,24 +39,24 @@ export default async function IKNPage() {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard
-          label="Tone · 30d"
+          label={t("stat.tone30d")}
           value={summary?.avg_tone_30d ?? "—"}
           accent={
             (summary?.avg_tone_30d ?? 0) >= 0 ? "green" : "red"
           }
         />
         <StatCard
-          label="Articles · 30d"
+          label={t("stat.articles30d")}
           value={formatNumber(summary?.articles_30d ?? 0)}
           accent="blue"
         />
         <StatCard
-          label="Frames"
+          label={t("stat.frames")}
           value={framing.frames.filter((f) => f.count).length}
           accent="amber"
         />
         <StatCard
-          label="Samples"
+          label={t("stat.samples")}
           value={articles.results.length}
           accent="cyan"
         />

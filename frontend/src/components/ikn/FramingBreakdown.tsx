@@ -1,4 +1,5 @@
 import { BarList } from "@/components/charts/BarList";
+import { getT } from "@/lib/i18n-server";
 import type { FrameCount } from "@/lib/api";
 import { FRAME_COLORS, FRAME_LABELS } from "@/lib/gdelt";
 
@@ -10,6 +11,7 @@ export function FramingBreakdown({
   frames: FrameCount[];
   total: number;
 }) {
+  const t = getT();
   const items = frames
     .filter((f) => f.count > 0)
     .sort((a, b) => b.count - a.count)
@@ -21,9 +23,9 @@ export function FramingBreakdown({
 
   return (
     <div className="nusawatch-card p-5">
-      <h3 className="mb-1 text-sm font-semibold">Framing analysis</h3>
+      <h3 className="mb-1 text-sm font-semibold">{t("section.framing.title")}</h3>
       <p className="mb-3 text-xs text-text-muted">
-        {total} recent articles · keyword-classified (v1)
+        {t("section.framing.subtitle", { total })}
       </p>
       {items.length ? (
         <BarList items={items} />

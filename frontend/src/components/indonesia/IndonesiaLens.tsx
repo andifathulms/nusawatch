@@ -113,27 +113,27 @@ export async function IndonesiaLens() {
         </div>
         <div className="grid grid-cols-2 gap-4 lg:col-span-2">
           <StatCard
-            label="Articles · 7d"
+            label={t("stat.articles7d")}
             value={formatNumber(summary.volume.articles_7d)}
             spark={volumeSeries.slice(-7)}
             accent="blue"
           />
           <StatCard
-            label="Articles · 30d"
+            label={t("stat.articles30d")}
             value={formatNumber(summary.volume.articles_30d)}
             spark={volumeSeries.slice(-30)}
             accent="cyan"
           />
           <StatCard
-            label="Articles · 90d"
+            label={t("stat.articles90d")}
             value={formatNumber(summary.volume.articles_90d)}
             spark={volumeSeries}
             accent="purple"
           />
           <StatCard
-            label="Tracked topics"
+            label={t("stat.trackedTopics")}
             value={formatNumber(summary.topic_breakdown.length)}
-            hint="watched keywords"
+            hint={t("stat.watchedKeywords")}
             accent="green"
           />
         </div>

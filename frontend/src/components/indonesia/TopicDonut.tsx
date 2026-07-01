@@ -1,16 +1,18 @@
 import { DonutChart } from "@/components/charts/DonutChart";
+import { getT } from "@/lib/i18n-server";
 import type { TopicCount } from "@/lib/api";
 
 /** Theme breakdown donut for Indonesia coverage. */
 export function TopicDonut({ topics }: { topics: TopicCount[] }) {
+  const t = getT();
   const data = topics
     .slice(0, 6)
-    .map((t) => ({ name: t.topic, value: t.count }));
+    .map((x) => ({ name: x.topic, value: x.count }));
 
   return (
     <div className="nusawatch-card p-5">
-      <h3 className="mb-1 text-sm font-semibold">Topic breakdown</h3>
-      <p className="mb-3 text-xs text-text-muted">Top themes, last 30 days</p>
+      <h3 className="mb-1 text-sm font-semibold">{t("section.topics.title")}</h3>
+      <p className="mb-3 text-xs text-text-muted">{t("section.topics.subtitle")}</p>
       {data.length ? (
         <>
           <DonutChart data={data} />

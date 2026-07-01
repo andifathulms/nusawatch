@@ -74,6 +74,46 @@ const en: Dict = {
   "chart.ikn.title": "IKN sentiment timeline",
   "chart.ikn.subtitle": "Tone of Nusantara / IKN coverage since 2022",
 
+  "section.sources.title": "Who covers Indonesia",
+  "section.sources.subtitle": "Source country by article volume, last 7 days",
+  "section.topics.title": "Topic breakdown",
+  "section.topics.subtitle": "Top themes, last 30 days",
+  "section.languages.title": "Language breakdown",
+  "section.languages.subtitle": "Languages covering Indonesia, last 7 days",
+  "section.framing.title": "Framing analysis",
+  "section.framing.subtitle": "{total} recent articles · keyword-classified (v1)",
+
+  "stat.articles7d": "Articles · 7d",
+  "stat.articles30d": "Articles · 30d",
+  "stat.articles90d": "Articles · 90d",
+  "stat.trackedTopics": "Tracked topics",
+  "stat.watchedKeywords": "watched keywords",
+  "stat.tone30d": "Tone · 30d",
+  "stat.frames": "Frames",
+  "stat.samples": "Samples",
+
+  "disclaimer.text":
+    "Data sourced from GDELT Project. Aggregated signals only — not a substitute for primary source verification. GDELT field accuracy is ~55%; NusaWatch is a trend intelligence tool, not a fact database.",
+
+  "about.title": "About NusaWatch",
+  "about.intro":
+    "NusaWatch is a global media intelligence platform. It lets you observe the observers.",
+  "about.whatTitle": "What is NusaWatch?",
+  "about.whatBody":
+    "Most people consume news passively. NusaWatch flips this — instead of reading the news, you watch how the news itself behaves: where coverage surges, what tone it takes, which languages carry it, and what it says about the places and topics you care about. The initial focus is Indonesia and IKN/Nusantara, but the architecture supports any country or topic.",
+  "about.gdeltTitle": "What is GDELT?",
+  "about.gdeltBody":
+    "The Global Database of Events, Language, and Tone (GDELT) monitors news media in 100+ languages across 245 countries, updated every 15 minutes. It tracks events, themes, people, organizations, locations, and tone for tens of millions of articles per year.",
+  "about.methodTitle": "Methodology & limitations",
+  "about.method1":
+    "GDELT field accuracy is approximately 55%. Always read aggregates, never individual rows.",
+  "about.method2": "There is a strong bias toward English and Western sources.",
+  "about.method3":
+    "The same event appears across many outlets — metrics are de-duplicated aggregates, not unique-event counts.",
+  "about.method4":
+    "Tone is a sentiment proxy on a −10 (very negative) to +10 (very positive) scale, shown to one decimal.",
+  "about.method5": "All time-series are labelled WIB (UTC+7).",
+
   "page.ikn.eyebrow": "Capital in the spotlight",
   "page.ikn.title": "IKN Watch",
   "page.ikn.desc":
@@ -175,6 +215,46 @@ const id: Dict = {
   "chart.coverage.subtitle": "Jumlah artikel harian yang menyebut Indonesia",
   "chart.ikn.title": "Linimasa sentimen IKN",
   "chart.ikn.subtitle": "Nada liputan Nusantara / IKN sejak 2022",
+
+  "section.sources.title": "Siapa yang meliput Indonesia",
+  "section.sources.subtitle": "Negara sumber menurut volume artikel, 7 hari terakhir",
+  "section.topics.title": "Rincian topik",
+  "section.topics.subtitle": "Tema teratas, 30 hari terakhir",
+  "section.languages.title": "Rincian bahasa",
+  "section.languages.subtitle": "Bahasa yang meliput Indonesia, 7 hari terakhir",
+  "section.framing.title": "Analisis pembingkaian",
+  "section.framing.subtitle": "{total} artikel terkini · diklasifikasi kata kunci (v1)",
+
+  "stat.articles7d": "Artikel · 7h",
+  "stat.articles30d": "Artikel · 30h",
+  "stat.articles90d": "Artikel · 90h",
+  "stat.trackedTopics": "Topik dipantau",
+  "stat.watchedKeywords": "kata kunci dipantau",
+  "stat.tone30d": "Nada · 30h",
+  "stat.frames": "Bingkai",
+  "stat.samples": "Sampel",
+
+  "disclaimer.text":
+    "Data bersumber dari GDELT Project. Hanya sinyal agregat — bukan pengganti verifikasi sumber primer. Akurasi bidang GDELT ~55%; NusaWatch adalah alat intelijen tren, bukan basis data fakta.",
+
+  "about.title": "Tentang NusaWatch",
+  "about.intro":
+    "NusaWatch adalah platform intelijen media global. Ia memungkinkan Anda mengamati sang pengamat.",
+  "about.whatTitle": "Apa itu NusaWatch?",
+  "about.whatBody":
+    "Kebanyakan orang mengonsumsi berita secara pasif. NusaWatch membaliknya — alih-alih membaca berita, Anda mengamati bagaimana berita itu sendiri berperilaku: di mana liputan melonjak, nada apa yang diambil, bahasa apa yang membawanya, dan apa artinya bagi tempat dan topik yang Anda pedulikan. Fokus awalnya adalah Indonesia dan IKN/Nusantara, tetapi arsitekturnya mendukung negara atau topik apa pun.",
+  "about.gdeltTitle": "Apa itu GDELT?",
+  "about.gdeltBody":
+    "Global Database of Events, Language, and Tone (GDELT) memantau media berita dalam 100+ bahasa di 245 negara, diperbarui tiap 15 menit. Ia melacak peristiwa, tema, tokoh, organisasi, lokasi, dan nada untuk puluhan juta artikel per tahun.",
+  "about.methodTitle": "Metodologi & keterbatasan",
+  "about.method1":
+    "Akurasi bidang GDELT sekitar 55%. Selalu baca agregat, jangan baris tunggal.",
+  "about.method2": "Ada bias kuat terhadap sumber berbahasa Inggris dan Barat.",
+  "about.method3":
+    "Peristiwa yang sama muncul di banyak media — metrik adalah agregat terdeduplikasi, bukan hitungan peristiwa unik.",
+  "about.method4":
+    "Nada adalah proksi sentimen pada skala −10 (sangat negatif) hingga +10 (sangat positif), ditampilkan satu desimal.",
+  "about.method5": "Semua deret waktu berlabel WIB (UTC+7).",
 
   "page.ikn.eyebrow": "Ibu kota dalam sorotan",
   "page.ikn.title": "Pantau IKN",
