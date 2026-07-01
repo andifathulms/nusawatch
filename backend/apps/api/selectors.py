@@ -147,6 +147,21 @@ def country_summary(country_code: str, days: int = 30) -> dict:
     }
 
 
+def topic_compare(topic: str, days: int = 30) -> dict:
+    """Side-by-side narrative metrics for a single topic (used by Compare)."""
+    volume = rolling_volume(topic, days)
+    return {
+        "topic": topic,
+        "article_count": volume,
+        "avg_tone": rolling_tone(topic, days),
+        "momentum": topic_momentum(topic, 7),
+        "history": sentiment_history(topic, days),
+        "source_countries": source_country_breakdown(topic, days)[:5],
+        "languages": language_breakdown(topic, days)[:5],
+        "reliable": volume >= MIN_AGGREGATE_ROWS,
+    }
+
+
 def _mention_qs(topics: list[str] | None, days: int):
     """Article mentions within the window, optionally scoped to topic(s)."""
     since = datetime.now(timezone.utc) - timedelta(days=days)
