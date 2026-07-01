@@ -1,20 +1,33 @@
 import { TimeseriesChart } from "@/components/charts/TimeseriesChart";
+import { PngExportButton } from "@/components/ui/PngExportButton";
+import { getT } from "@/lib/i18n-server";
 import type { TimePoint } from "@/lib/api";
 
 /** 90-day coverage volume line chart. */
 export function CoverageVolumeChart({ data }: { data: TimePoint[] }) {
+  const t = getT();
   return (
     <div className="nusawatch-card p-5">
-      <h3 className="mb-1 text-sm font-semibold">Coverage volume — 90 days</h3>
-      <p className="mb-3 text-xs text-text-muted">
-        Daily article count mentioning Indonesia
-      </p>
+      <div className="mb-1 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{t("chart.coverage.title")}</h3>
+          <p className="text-xs text-text-muted">{t("chart.coverage.subtitle")}</p>
+        </div>
+        {data.length > 0 && (
+          <PngExportButton
+            targetId="chart-coverage-volume"
+            filename="nusawatch-coverage-volume"
+          />
+        )}
+      </div>
       {data.length ? (
-        <TimeseriesChart
-          data={data}
-          metric="article_count"
-          label="Coverage volume"
-        />
+        <div id="chart-coverage-volume" className="mt-2">
+          <TimeseriesChart
+            data={data}
+            metric="article_count"
+            label="Coverage volume"
+          />
+        </div>
       ) : (
         <EmptyState />
       )}

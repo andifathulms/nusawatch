@@ -66,6 +66,11 @@ const en: Dict = {
   "panel.watchlist.title": "Your watchlist",
   "panel.watchlist.subtitle": "saved on this device",
 
+  "chart.coverage.title": "Coverage volume — 90 days",
+  "chart.coverage.subtitle": "Daily article count mentioning Indonesia",
+  "chart.ikn.title": "IKN sentiment timeline",
+  "chart.ikn.subtitle": "Tone of Nusantara / IKN coverage since 2022",
+
   "page.ikn.eyebrow": "Capital in the spotlight",
   "page.ikn.title": "IKN Watch",
   "page.ikn.desc":
@@ -159,6 +164,11 @@ const id: Dict = {
   "panel.surge.driving": "Pemicu lonjakan ini",
   "panel.watchlist.title": "Daftar pantauan Anda",
   "panel.watchlist.subtitle": "tersimpan di perangkat ini",
+
+  "chart.coverage.title": "Volume liputan — 90 hari",
+  "chart.coverage.subtitle": "Jumlah artikel harian yang menyebut Indonesia",
+  "chart.ikn.title": "Linimasa sentimen IKN",
+  "chart.ikn.subtitle": "Nada liputan Nusantara / IKN sejak 2022",
 
   "page.ikn.eyebrow": "Ibu kota dalam sorotan",
   "page.ikn.title": "Pantau IKN",
